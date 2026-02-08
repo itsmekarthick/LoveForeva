@@ -12,8 +12,13 @@ import LoginScreen from './auth/LoginScreen';
 import SignupScreen from './auth/SignupScreen';
 import ForgotPasswordScreen from './auth/ForgotPasswordScreen';
 
-// App Screens (to be created)
+// App Screens
 import HomeScreen from './app/HomeScreen';
+import TimelineScreen from './app/TimelineScreen';
+import DateIdeasScreen from './app/DateIdeasScreen';
+import GiftsScreen from './app/GiftsScreen';
+import ProposalScreen from './app/ProposalScreen';
+import ProfileScreen from './app/ProfileScreen';
 
 // Types
 import { RootStackParamList, AuthStackParamList, HomeTabsParamList } from './auth/types';
@@ -67,7 +72,7 @@ function HomeTabNavigator() {
       />
       <HomeTab.Screen
         name="Timeline"
-        component={HomeScreen}
+        component={TimelineScreen}
         options={{
           title: 'Timeline',
           tabBarLabel: 'Timeline',
@@ -76,7 +81,7 @@ function HomeTabNavigator() {
       />
       <HomeTab.Screen
         name="Dates"
-        component={HomeScreen}
+        component={DateIdeasScreen}
         options={{
           title: 'Dates',
           tabBarLabel: 'Dates',
@@ -85,7 +90,7 @@ function HomeTabNavigator() {
       />
       <HomeTab.Screen
         name="Gifts"
-        component={HomeScreen}
+        component={GiftsScreen}
         options={{
           title: 'Gifts',
           tabBarLabel: 'Gifts',
@@ -94,7 +99,7 @@ function HomeTabNavigator() {
       />
       <HomeTab.Screen
         name="More"
-        component={HomeScreen}
+        component={ProfileScreen}
         options={{
           title: 'More',
           tabBarLabel: 'More',
