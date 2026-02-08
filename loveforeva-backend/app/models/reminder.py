@@ -1,18 +1,17 @@
 """Reminder model"""
 from sqlalchemy import Column, String, Boolean, DateTime, Text, ForeignKey, Date, Time, Integer, Index, Numeric
-from sqlalchemy.dialects.postgresql import 
 from datetime import datetime
 import uuid
 
 from app.core.database import Base
-from app.core.types import JSONType
+from app.core.types import JSONType, UUIDType
 
 
 class ReminderTemplate(Base):
     """Pre-defined reminder templates for common occasions"""
     __tablename__ = "reminder_templates"
 
-    id = Column( default=uuid.uuid4)
+    id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
     name = Column(String(100), unique=True, nullable=False)
     category = Column(String(50), nullable=False)  # milestone, gift, date, proposal, custom
     description = Column(Text, nullable=True)
@@ -29,9 +28,9 @@ class Reminder(Base):
     """User reminders for occasions and events"""
     __tablename__ = "reminders"
 
-    id = Column( default=uuid.uuid4)
-    user_id = Column( index=True)
-    couple_id = Column( index=True)
+    id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUIDType, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Reminder details
     title = Column(String(255), nullable=False)
@@ -63,10 +62,10 @@ class Reminder(Base):
     notify_via_sms = Column(Boolean, default=False, nullable=False)
 
     # Related entities
-    related_milestone_id = Column( nullable=True)
-    related_gift_id = Column( nullable=True)
-    related_date_id = Column( nullable=True)
-    related_proposal_id = Column( nullable=True)
+    related_milestone_id = Column(UUIDType, nullable=True)
+    related_gift_id = Column(UUIDType, nullable=True)
+    related_date_id = Column(UUIDType, nullable=True)
+    related_proposal_id = Column(UUIDType, nullable=True)
 
     # AI suggestions
     ai_suggested = Column(Boolean, default=False, nullable=False)
@@ -102,9 +101,9 @@ class ReminderNotificationLog(Base):
     """Log of notification sends for tracking"""
     __tablename__ = "reminder_notifications_log"
 
-    id = Column( default=uuid.uuid4)
-    reminder_id = Column( index=True)
-    user_id = Column( nullable=False)
+    id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
+    reminder_id = Column(UUIDType, ForeignKey("reminders.id", ondelete="CASCADE"), index=True)
+    user_id = Column(UUIDType, nullable=False)
 
     notification_type = Column(String(20), nullable=False)  # push, email, sms
     scheduled_for = Column(DateTime, nullable=False)
@@ -116,7 +115,7 @@ class ReminderNotificationLog(Base):
     # What was sent
     title = Column(String(255), nullable=True)
     message = Column(Text, nullable=True)
-    metadata = Column(JSONType, nullable=True)
+    notification_metadata = Column(JSONType, nullable=True)
 
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
@@ -134,9 +133,9 @@ class ReminderSuggestion(Base):
     """AI-powered reminder suggestions"""
     __tablename__ = "reminder_suggestions"
 
-    id = Column( default=uuid.uuid4)
-    user_id = Column( index=True)
-    couple_id = Column( nullable=False)
+    id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUIDType, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=False)
 
     # Suggestion details
     suggested_title = Column(String(255), nullable=False)
@@ -155,7 +154,7 @@ class ReminderSuggestion(Base):
     dismissed_at = Column(DateTime, nullable=True)
 
     # If accepted, link to created reminder
-    created_reminder_id = Column( nullable=True)
+    created_reminder_id = Column(UUIDType, ForeignKey("reminders.id", ondelete="SET NULL"), nullable=True)
 
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 

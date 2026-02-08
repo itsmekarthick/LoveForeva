@@ -1,5 +1,5 @@
 """Couple model"""
-from sqlalchemy import Column, String, Boolean, DateTime, Text, ForeignKey, Index
+from sqlalchemy import Column, String, Boolean, DateTime, Text, ForeignKey, Index, Integer
 from sqlalchemy.dialects.postgresql import ARRAY
 from datetime import datetime
 import uuid

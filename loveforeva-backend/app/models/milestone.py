@@ -5,16 +5,16 @@ from datetime import datetime
 import uuid
 
 from app.core.database import Base
-from app.core.types import JSONType
+from app.core.types import JSONType, UUIDType
 
 
 class Milestone(Base):
     """Milestones and memories in the relationship timeline"""
     __tablename__ = "milestones"
 
-    id = Column( default=uuid.uuid4)
-    couple_id = Column( index=True)
-    created_by_user_id = Column( nullable=True)
+    id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
+    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_by_user_id = Column(UUIDType, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Milestone details
     title = Column(String(255), nullable=False)
@@ -45,7 +45,7 @@ class Milestone(Base):
 
     # Reminder link
     has_reminder = Column(Boolean, default=False, nullable=False)
-    reminder_id = Column( nullable=True)
+    reminder_id = Column(UUIDType, nullable=True)
 
     # Metadata
     tags = Column(JSONType, default=[], nullable=False)

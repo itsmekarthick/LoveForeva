@@ -1,20 +1,19 @@
 """Date idea and planning models"""
 from sqlalchemy import Column, String, Boolean, DateTime, Text, ForeignKey, Date, Float, Integer, Index
-from sqlalchemy.dialects.postgresql import 
 from datetime import datetime
 import uuid
 
 from app.core.database import Base
-from app.core.types import JSONType
+from app.core.types import JSONType, UUIDType
 
 
 class DateIdea(Base):
     """Date ideas with detailed planning"""
     __tablename__ = "date_ideas"
 
-    id = Column( default=uuid.uuid4)
-    couple_id = Column( index=True)
-    created_by_user_id = Column( nullable=True)
+    id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
+    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_by_user_id = Column(UUIDType, nullable=True)
 
     # Date details
     title = Column(String(255), nullable=False)
@@ -52,7 +51,7 @@ class DateIdea(Base):
 
     # Reminder
     has_reminder = Column(Boolean, default=False, nullable=False)
-    reminder_id = Column( nullable=True)
+    reminder_id = Column(UUIDType, nullable=True)
 
     # Community features
     likes_count = Column(Integer, default=0, nullable=False)
@@ -83,9 +82,9 @@ class DateExecution(Base):
     """Tracking of actual dates and outcomes"""
     __tablename__ = "date_executions"
 
-    id = Column( default=uuid.uuid4)
-    couple_id = Column( index=True)
-    date_idea_id = Column( nullable=True)
+    id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
+    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
+    date_idea_id = Column(UUIDType, ForeignKey("date_ideas.id", ondelete="SET NULL"), nullable=True)
 
     # Execution details
     title = Column(String(255), nullable=False)
@@ -106,7 +105,7 @@ class DateExecution(Base):
 
     # Auto-adds to timeline
     auto_added_to_milestone = Column(Boolean, default=False, nullable=False)
-    created_milestone_id = Column( nullable=True)
+    created_milestone_id = Column(UUIDType, ForeignKey("milestones.id", ondelete="SET NULL"), nullable=True)
 
     # Dates
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

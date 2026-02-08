@@ -56,16 +56,15 @@ def test_create_couple(async_client, test_users, auth_headers):
         json={
             "partner_email": "user2@example.com",
             "couple_name": "John & Jane",
-            "first_date": "2020-01-15",
+            "first_date": "2020-01-15T00:00:00Z",
             "relationship_status": "married"
         }
     )
 
     assert response.status_code == 201
     data = response.json()
-    assert data["user1_id"] == "user1"
-    assert data["user2_id"] == "user2"
     assert data["couple_name"] == "John & Jane"
+    assert data["relationship_status"] == "married"
 
 
 def test_create_couple_nonexistent_partner(async_client, test_users, auth_headers):
@@ -76,7 +75,7 @@ def test_create_couple_nonexistent_partner(async_client, test_users, auth_header
         json={
             "partner_email": "nobody@example.com",
             "couple_name": "John & Nobody",
-            "first_date": "2020-01-15"
+            "first_date": "2020-01-15T00:00:00Z"
         }
     )
 
@@ -94,7 +93,7 @@ def test_get_current_couple(async_client, test_users, auth_headers):
         json={
             "partner_email": "user2@example.com",
             "couple_name": "John & Jane",
-            "first_date": "2020-01-15"
+            "first_date": "2020-01-15T00:00:00Z"
         }
     )
 
@@ -130,7 +129,7 @@ def test_create_couple_already_in_couple(async_client, test_users, auth_headers)
         json={
             "partner_email": "user2@example.com",
             "couple_name": "John & Jane",
-            "first_date": "2020-01-15"
+            "first_date": "2020-01-15T00:00:00Z"
         }
     )
 

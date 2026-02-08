@@ -1,5 +1,6 @@
 """AI Service using Anthropic Claude API"""
 import json
+import os
 from typing import Optional, Dict, Any, List
 from anthropic import Anthropic
 from app.config import settings
@@ -12,6 +13,12 @@ class AIService:
     """Service for AI-powered features using Anthropic Claude"""
 
     def __init__(self):
+        # In testing environment, skip API initialization
+        if os.environ.get("ENVIRONMENT") == "testing":
+            self.client = None
+            self.model = "claude-3-sonnet-20240229"
+            return
+
         self.client = Anthropic(api_key=settings.ANTHROPIC_API_KEY)
         self.model = settings.ANTHROPIC_MODEL
 

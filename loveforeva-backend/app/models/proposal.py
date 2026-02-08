@@ -1,21 +1,20 @@
 """Proposal planning models"""
 from sqlalchemy import Column, String, Boolean, DateTime, Text, ForeignKey, Float, Integer, Index
-from sqlalchemy.dialects.postgresql import 
 from datetime import datetime
 import uuid
 
 from app.core.database import Base
-from app.core.types import JSONType
+from app.core.types import JSONType, UUIDType
 
 
 class Proposal(Base):
     """Proposal planning and execution"""
     __tablename__ = "proposals"
 
-    id = Column( default=uuid.uuid4)
-    couple_id = Column( index=True)
-    planner_user_id = Column( nullable=True)
-    recipient_user_id = Column( nullable=True)
+    id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
+    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
+    planner_user_id = Column(UUIDType, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    recipient_user_id = Column(UUIDType, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Proposal details
     title = Column(String(255), nullable=False, default="The Proposal")
@@ -76,11 +75,11 @@ class Proposal(Base):
 
     # Reminder link
     has_reminder = Column(Boolean, default=False, nullable=False)
-    reminder_id = Column( nullable=True)
+    reminder_id = Column(UUIDType, nullable=True)
 
     # Auto-adds to timeline
     auto_added_to_milestone = Column(Boolean, default=False, nullable=False)
-    created_milestone_id = Column( nullable=True)
+    created_milestone_id = Column(UUIDType, ForeignKey("milestones.id", ondelete="SET NULL"), nullable=True)
 
     # Public sharing
     is_public = Column(Boolean, default=False, nullable=False)

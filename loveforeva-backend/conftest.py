@@ -9,12 +9,29 @@ os.environ["ENVIRONMENT"] = "testing"
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
 os.environ["REDIS_URL"] = "redis://localhost:6379"
 os.environ["JWT_SECRET_KEY"] = "test-secret-key-do-not-use-in-production"
+os.environ["ANTHROPIC_API_KEY"] = "test-api-key"
 
 import pytest
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
+from unittest.mock import MagicMock, patch
 
 from app.core.database import Base
+
+# Mock Redis before app initialization
+sys.modules['redis'] = MagicMock()
+sys.modules['redis.asyncio'] = MagicMock()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def mock_redis():
+    """Mock Redis connection for testing"""
+    mock_redis_client = MagicMock()
+    # Patch the redis_client in app.core.redis module
+    with patch('app.core.redis.redis_client', mock_redis_client):
+        # Also patch the get_redis function to return mock
+        with patch('app.core.redis.get_redis', return_value=mock_redis_client):
+            yield
 
 
 @pytest.fixture(scope="session")
@@ -52,7 +69,7 @@ async def test_db() -> AsyncGenerator[AsyncSession, None]:
 @pytest.fixture
 async def async_client(test_db: AsyncSession):
     """Create a test client with test database"""
-    from fastapi.testclient import TestClient
+    from starlette.testclient import TestClient
     from app.main import app
     from app.core.database import get_db
 
@@ -60,6 +77,6 @@ async def async_client(test_db: AsyncSession):
         yield test_db
 
     app.dependency_overrides[get_db] = override_get_db
-    client = TestClient(app)
-    yield client
+    with TestClient(app) as client:
+        yield client
     app.dependency_overrides.clear()

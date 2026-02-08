@@ -2,6 +2,7 @@
 import redis.asyncio as redis
 from app.config import settings
 import logging
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -12,6 +13,12 @@ redis_client: redis.Redis = None
 async def init_redis():
     """Initialize Redis connection"""
     global redis_client
+
+    # Skip Redis initialization in testing environment
+    if os.environ.get("ENVIRONMENT") == "testing":
+        logger.info("Skipping Redis initialization in testing environment")
+        return
+
     try:
         redis_client = await redis.from_url(
             settings.REDIS_URL,
@@ -28,6 +35,11 @@ async def init_redis():
 async def close_redis():
     """Close Redis connection"""
     global redis_client
+
+    # Skip close in testing environment
+    if os.environ.get("ENVIRONMENT") == "testing":
+        return
+
     if redis_client:
         await redis_client.close()
         logger.info("Redis connection closed")
