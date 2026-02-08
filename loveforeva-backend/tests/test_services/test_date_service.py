@@ -15,19 +15,19 @@ from app.core.security import get_password_hash
 async def test_users(test_db: AsyncSession):
     """Create test users"""
     user1 = User(
-        id="user1",
+        id="550e8400-e29b-41d4-a716-446655440001",
         email="user1@example.com",
         first_name="John",
         last_name="Doe",
-        hashed_password=get_password_hash("password123"),
+        password_hash=get_password_hash("password123"),
         is_active=True,
     )
     user2 = User(
-        id="user2",
+        id="550e8400-e29b-41d4-a716-446655440002",
         email="user2@example.com",
         first_name="Jane",
         last_name="Doe",
-        hashed_password=get_password_hash("password123"),
+        password_hash=get_password_hash("password123"),
         is_active=True,
     )
 
@@ -44,10 +44,10 @@ async def test_couple(test_db: AsyncSession, test_users):
     user1, user2 = test_users
 
     couple = Couple(
-        id="couple1",
-        user1_id="user1",
-        user2_id="user2",
-        relationship_start_date="2020-01-01",
+        id="550e8400-e29b-41d4-a716-446655550001",
+        user1_id="550e8400-e29b-41d4-a716-446655440001",
+        user2_id="550e8400-e29b-41d4-a716-446655440002",
+        first_date=datetime(2020, 1, 1),
         user2_profile={"interests": ["hiking", "movies"], "hobbies": ["cooking", "reading"]},
     )
 
@@ -64,7 +64,7 @@ async def test_create_date_idea(test_db: AsyncSession, test_couple):
     date_idea = await date_service.create_date_idea(
         db=test_db,
         couple_id=test_couple.id,
-        created_by_user_id="user1",
+        created_by_user_id="550e8400-e29b-41d4-a716-446655440001",
         title="Dinner at Italian Restaurant",
         description="Nice evening at a local Italian place",
         category="dining",
@@ -89,7 +89,7 @@ async def test_get_date_idea(test_db: AsyncSession, test_couple):
     created = await date_service.create_date_idea(
         db=test_db,
         couple_id=test_couple.id,
-        created_by_user_id="user1",
+        created_by_user_id="550e8400-e29b-41d4-a716-446655440001",
         title="Movie Night",
         category="entertainment",
     )
@@ -112,14 +112,14 @@ async def test_get_couple_date_ideas(test_db: AsyncSession, test_couple):
     await date_service.create_date_idea(
         db=test_db,
         couple_id=test_couple.id,
-        created_by_user_id="user1",
+        created_by_user_id="550e8400-e29b-41d4-a716-446655440001",
         title="Hiking",
         category="outdoor",
     )
     await date_service.create_date_idea(
         db=test_db,
         couple_id=test_couple.id,
-        created_by_user_id="user1",
+        created_by_user_id="550e8400-e29b-41d4-a716-446655440001",
         title="Spa Day",
         category="relaxation",
     )

@@ -90,10 +90,10 @@ class UserResponse(BaseModel):
     """User response schema"""
     id: UUID
     email: str
-    first_name: Optional[str]
-    last_name: Optional[str]
-    avatar_url: Optional[str]
-    bio: Optional[str]
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    avatar_url: Optional[str] = None
+    bio: Optional[str] = None
     is_active: bool
     is_verified: bool
     profile_complete: bool

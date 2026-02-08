@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 async def test_user(test_db: AsyncSession):
     """Create a test user"""
     user = User(
-        id="user1",
+        id="550e8400-e29b-41d4-a716-446655440001",
         email="existing@example.com",
         first_name="John",
         last_name="Doe",

@@ -12,7 +12,7 @@ from datetime import timedelta
 async def test_users(test_db: AsyncSession):
     """Create test users"""
     user1 = User(
-        id="user1",
+        id="550e8400-e29b-41d4-a716-446655440001",
         email="user1@example.com",
         first_name="John",
         last_name="Doe",
@@ -20,7 +20,7 @@ async def test_users(test_db: AsyncSession):
         is_active=True,
     )
     user2 = User(
-        id="user2",
+        id="550e8400-e29b-41d4-a716-446655440002",
         email="user2@example.com",
         first_name="Jane",
         last_name="Doe",

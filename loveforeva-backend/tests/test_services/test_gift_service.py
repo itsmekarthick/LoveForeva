@@ -14,19 +14,19 @@ from app.core.security import get_password_hash
 async def test_users(test_db: AsyncSession):
     """Create test users"""
     user1 = User(
-        id="user1",
+        id="550e8400-e29b-41d4-a716-446655440001",
         email="user1@example.com",
         first_name="John",
         last_name="Doe",
-        hashed_password=get_password_hash("password123"),
+        password_hash=get_password_hash("password123"),
         is_active=True,
     )
     user2 = User(
-        id="user2",
+        id="550e8400-e29b-41d4-a716-446655440002",
         email="user2@example.com",
         first_name="Jane",
         last_name="Doe",
-        hashed_password=get_password_hash("password123"),
+        password_hash=get_password_hash("password123"),
         is_active=True,
     )
 
@@ -43,10 +43,10 @@ async def test_couple(test_db: AsyncSession, test_users):
     user1, user2 = test_users
 
     couple = Couple(
-        id="couple1",
-        user1_id="user1",
-        user2_id="user2",
-        relationship_start_date="2020-01-01",
+        id="550e8400-e29b-41d4-a716-446655550001",
+        user1_id="550e8400-e29b-41d4-a716-446655440001",
+        user2_id="550e8400-e29b-41d4-a716-446655440002",
+        first_date=datetime(2020, 1, 1),
         user2_profile={"interests": ["jewelry", "books"], "hobbies": ["yoga", "cooking"]},
     )
 
@@ -63,8 +63,8 @@ async def test_create_gift(test_db: AsyncSession, test_couple):
     gift = await gift_service.create_gift(
         db=test_db,
         couple_id=test_couple.id,
-        gifter_user_id="user1",
-        recipient_user_id="user2",
+        gifter_user_id="550e8400-e29b-41d4-a716-446655440001",
+        recipient_user_id="550e8400-e29b-41d4-a716-446655440002",
         gift_name="Diamond Ring",
         description="Beautiful engagement ring",
         category="jewelry",
@@ -89,8 +89,8 @@ async def test_update_gift_status(test_db: AsyncSession, test_couple):
     gift = await gift_service.create_gift(
         db=test_db,
         couple_id=test_couple.id,
-        gifter_user_id="user1",
-        recipient_user_id="user2",
+        gifter_user_id="550e8400-e29b-41d4-a716-446655440001",
+        recipient_user_id="550e8400-e29b-41d4-a716-446655440002",
         gift_name="Book",
         price=25.00,
     )
@@ -115,8 +115,8 @@ async def test_get_couple_gifts(test_db: AsyncSession, test_couple):
     await gift_service.create_gift(
         db=test_db,
         couple_id=test_couple.id,
-        gifter_user_id="user1",
-        recipient_user_id="user2",
+        gifter_user_id="550e8400-e29b-41d4-a716-446655440001",
+        recipient_user_id="550e8400-e29b-41d4-a716-446655440002",
         gift_name="Necklace",
         occasion="anniversary",
         status="delivered",
@@ -125,8 +125,8 @@ async def test_get_couple_gifts(test_db: AsyncSession, test_couple):
     await gift_service.create_gift(
         db=test_db,
         couple_id=test_couple.id,
-        gifter_user_id="user2",
-        recipient_user_id="user1",
+        gifter_user_id="550e8400-e29b-41d4-a716-446655440002",
+        recipient_user_id="550e8400-e29b-41d4-a716-446655440001",
         gift_name="Watch",
         occasion="birthday",
         status="wishlist",
@@ -149,16 +149,16 @@ async def test_get_couple_gifts_by_status(test_db: AsyncSession, test_couple):
     await gift_service.create_gift(
         db=test_db,
         couple_id=test_couple.id,
-        gifter_user_id="user1",
-        recipient_user_id="user2",
+        gifter_user_id="550e8400-e29b-41d4-a716-446655440001",
+        recipient_user_id="550e8400-e29b-41d4-a716-446655440002",
         gift_name="Gift 1",
         status="delivered",
     )
     await gift_service.create_gift(
         db=test_db,
         couple_id=test_couple.id,
-        gifter_user_id="user1",
-        recipient_user_id="user2",
+        gifter_user_id="550e8400-e29b-41d4-a716-446655440001",
+        recipient_user_id="550e8400-e29b-41d4-a716-446655440002",
         gift_name="Gift 2",
         status="wishlist",
     )
@@ -181,8 +181,8 @@ async def test_get_gift_stats(test_db: AsyncSession, test_couple):
     await gift_service.create_gift(
         db=test_db,
         couple_id=test_couple.id,
-        gifter_user_id="user1",
-        recipient_user_id="user2",
+        gifter_user_id="550e8400-e29b-41d4-a716-446655440001",
+        recipient_user_id="550e8400-e29b-41d4-a716-446655440002",
         gift_name="Anniversary Gift",
         occasion="anniversary",
         status="delivered",
@@ -191,8 +191,8 @@ async def test_get_gift_stats(test_db: AsyncSession, test_couple):
     await gift_service.create_gift(
         db=test_db,
         couple_id=test_couple.id,
-        gifter_user_id="user1",
-        recipient_user_id="user2",
+        gifter_user_id="550e8400-e29b-41d4-a716-446655440001",
+        recipient_user_id="550e8400-e29b-41d4-a716-446655440002",
         gift_name="Birthday Gift",
         occasion="birthday",
         status="delivered",
@@ -201,8 +201,8 @@ async def test_get_gift_stats(test_db: AsyncSession, test_couple):
     await gift_service.create_gift(
         db=test_db,
         couple_id=test_couple.id,
-        gifter_user_id="user2",
-        recipient_user_id="user1",
+        gifter_user_id="550e8400-e29b-41d4-a716-446655440002",
+        recipient_user_id="550e8400-e29b-41d4-a716-446655440001",
         gift_name="Planned Gift",
         status="wishlist",
         price=200.00,

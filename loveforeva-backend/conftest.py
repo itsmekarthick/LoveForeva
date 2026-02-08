@@ -17,6 +17,14 @@ from sqlalchemy.orm import sessionmaker
 from unittest.mock import MagicMock, patch
 
 from app.core.database import Base
+# Import all models to register them with SQLAlchemy metadata
+from app.models.user import User
+from app.models.couple import Couple
+from app.models.milestone import Milestone
+from app.models.date_idea import DateIdea, DateExecution
+from app.models.gift import Gift
+from app.models.proposal import Proposal
+from app.models.reminder import Reminder, ReminderTemplate, ReminderNotificationLog, ReminderSuggestion
 
 # Mock Redis before app initialization
 sys.modules['redis'] = MagicMock()
