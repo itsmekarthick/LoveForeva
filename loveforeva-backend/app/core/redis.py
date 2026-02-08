@@ -1,0 +1,73 @@
+"""Redis connection and utilities"""
+import redis.asyncio as redis
+from app.config import settings
+import logging
+
+logger = logging.getLogger(__name__)
+
+# Global Redis client instance
+redis_client: redis.Redis = None
+
+
+async def init_redis():
+    """Initialize Redis connection"""
+    global redis_client
+    try:
+        redis_client = await redis.from_url(
+            settings.REDIS_URL,
+            encoding="utf8",
+            decode_responses=True
+        )
+        await redis_client.ping()
+        logger.info("Redis connection established")
+    except Exception as e:
+        logger.error(f"Failed to connect to Redis: {e}")
+        raise
+
+
+async def close_redis():
+    """Close Redis connection"""
+    global redis_client
+    if redis_client:
+        await redis_client.close()
+        logger.info("Redis connection closed")
+
+
+async def get_redis() -> redis.Redis:
+    """Get Redis client instance"""
+    if not redis_client:
+        await init_redis()
+    return redis_client
+
+
+async def set_cache(key: str, value: str, ttl: int = 3600) -> bool:
+    """Set cache value with TTL"""
+    try:
+        client = await get_redis()
+        await client.setex(key, ttl, value)
+        return True
+    except Exception as e:
+        logger.error(f"Cache set error: {e}")
+        return False
+
+
+async def get_cache(key: str) -> str | None:
+    """Get cache value"""
+    try:
+        client = await get_redis()
+        value = await client.get(key)
+        return value
+    except Exception as e:
+        logger.error(f"Cache get error: {e}")
+        return None
+
+
+async def delete_cache(key: str) -> bool:
+    """Delete cache key"""
+    try:
+        client = await get_redis()
+        await client.delete(key)
+        return True
+    except Exception as e:
+        logger.error(f"Cache delete error: {e}")
+        return False
