@@ -1,20 +1,21 @@
 """Gift model for Gift Lab pillar"""
-from sqlalchemy import Column, String, Boolean, DateTime, Text, JSONB, ForeignKey, Float, Integer, Index
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Column, String, Boolean, DateTime, Text, ForeignKey, Float, Integer, Index
+from sqlalchemy.dialects.postgresql import 
 from datetime import datetime
 import uuid
 
 from app.core.database import Base
+from app.core.types import JSONType
 
 
 class Gift(Base):
     """Gift tracking and recommendations"""
     __tablename__ = "gifts"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    couple_id = Column(UUID(as_uuid=True), ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
-    gifter_user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    recipient_user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    id = Column( default=uuid.uuid4)
+    couple_id = Column( index=True)
+    gifter_user_id = Column( nullable=True)
+    recipient_user_id = Column( nullable=True)
 
     # Gift details
     gift_name = Column(String(255), nullable=False)
@@ -35,7 +36,7 @@ class Gift(Base):
 
     # Personalization
     is_custom = Column(Boolean, default=False, nullable=False)
-    customization_details = Column(JSONB, default={}, nullable=False)
+    customization_details = Column(JSONType, default={}, nullable=False)
     # {"engraving": "To Sarah & Mike", "colors": ["red", "gold"]}
 
     # AI Suggestion
@@ -62,15 +63,15 @@ class Gift(Base):
 
     # Reminder link
     has_reminder = Column(Boolean, default=False, nullable=False)
-    reminder_id = Column(UUID(as_uuid=True), ForeignKey("reminders.id", ondelete="SET NULL"), nullable=True)
+    reminder_id = Column( nullable=True)
 
     # Auto-adds to timeline
     auto_added_to_milestone = Column(Boolean, default=False, nullable=False)
-    created_milestone_id = Column(UUID(as_uuid=True), ForeignKey("milestones.id", ondelete="SET NULL"), nullable=True)
+    created_milestone_id = Column( nullable=True)
 
     # Metadata
-    tags = Column(JSONB, default=[], nullable=False)
-    custom_data = Column(JSONB, default={}, nullable=False)
+    tags = Column(JSONType, default=[], nullable=False)
+    custom_data = Column(JSONType, default={}, nullable=False)
 
     # Dates
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

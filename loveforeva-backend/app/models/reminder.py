@@ -1,17 +1,18 @@
 """Reminder model"""
-from sqlalchemy import Column, String, Boolean, DateTime, Text, JSONB, ForeignKey, Date, Time, Integer, Index, Numeric
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Column, String, Boolean, DateTime, Text, ForeignKey, Date, Time, Integer, Index, Numeric
+from sqlalchemy.dialects.postgresql import 
 from datetime import datetime
 import uuid
 
 from app.core.database import Base
+from app.core.types import JSONType
 
 
 class ReminderTemplate(Base):
     """Pre-defined reminder templates for common occasions"""
     __tablename__ = "reminder_templates"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column( default=uuid.uuid4)
     name = Column(String(100), unique=True, nullable=False)
     category = Column(String(50), nullable=False)  # milestone, gift, date, proposal, custom
     description = Column(Text, nullable=True)
@@ -28,9 +29,9 @@ class Reminder(Base):
     """User reminders for occasions and events"""
     __tablename__ = "reminders"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    couple_id = Column(UUID(as_uuid=True), ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
+    id = Column( default=uuid.uuid4)
+    user_id = Column( index=True)
+    couple_id = Column( index=True)
 
     # Reminder details
     title = Column(String(255), nullable=False)
@@ -50,10 +51,10 @@ class Reminder(Base):
     recurrence_end_date = Column(Date, nullable=True)
 
     # Alert settings
-    alert_times = Column(JSONB, default=[], nullable=False)
+    alert_times = Column(JSONType, default=[], nullable=False)
     # Example: [{"days_before": 7, "time": "09:00"}, {"days_before": 1, "time": "10:00"}]
 
-    custom_alert_times = Column(JSONB, default=[], nullable=False)
+    custom_alert_times = Column(JSONType, default=[], nullable=False)
     # Example: [{"datetime": "2026-02-07T09:00:00Z", "sent": false}]
 
     # Notification preferences
@@ -62,14 +63,14 @@ class Reminder(Base):
     notify_via_sms = Column(Boolean, default=False, nullable=False)
 
     # Related entities
-    related_milestone_id = Column(UUID(as_uuid=True), ForeignKey("milestones.id", ondelete="SET NULL"), nullable=True)
-    related_gift_id = Column(UUID(as_uuid=True), ForeignKey("gifts.id", ondelete="SET NULL"), nullable=True)
-    related_date_id = Column(UUID(as_uuid=True), ForeignKey("date_ideas.id", ondelete="SET NULL"), nullable=True)
-    related_proposal_id = Column(UUID(as_uuid=True), ForeignKey("proposals.id", ondelete="SET NULL"), nullable=True)
+    related_milestone_id = Column( nullable=True)
+    related_gift_id = Column( nullable=True)
+    related_date_id = Column( nullable=True)
+    related_proposal_id = Column( nullable=True)
 
     # AI suggestions
     ai_suggested = Column(Boolean, default=False, nullable=False)
-    ai_suggestion_context = Column(JSONB, nullable=True)
+    ai_suggestion_context = Column(JSONType, nullable=True)
 
     # Status
     status = Column(String(20), default="active", nullable=False)  # active, completed, dismissed, snoozed
@@ -78,8 +79,8 @@ class Reminder(Base):
 
     # Metadata
     priority = Column(String(20), default="normal", nullable=False)  # low, normal, high, urgent
-    tags = Column(JSONB, default=[], nullable=False)
-    custom_data = Column(JSONB, default={}, nullable=False)
+    tags = Column(JSONType, default=[], nullable=False)
+    custom_data = Column(JSONType, default={}, nullable=False)
 
     # Dates
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
@@ -101,9 +102,9 @@ class ReminderNotificationLog(Base):
     """Log of notification sends for tracking"""
     __tablename__ = "reminder_notifications_log"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    reminder_id = Column(UUID(as_uuid=True), ForeignKey("reminders.id", ondelete="CASCADE"), nullable=False, index=True)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    id = Column( default=uuid.uuid4)
+    reminder_id = Column( index=True)
+    user_id = Column( nullable=False)
 
     notification_type = Column(String(20), nullable=False)  # push, email, sms
     scheduled_for = Column(DateTime, nullable=False)
@@ -115,7 +116,7 @@ class ReminderNotificationLog(Base):
     # What was sent
     title = Column(String(255), nullable=True)
     message = Column(Text, nullable=True)
-    metadata = Column(JSONB, nullable=True)
+    metadata = Column(JSONType, nullable=True)
 
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
@@ -133,9 +134,9 @@ class ReminderSuggestion(Base):
     """AI-powered reminder suggestions"""
     __tablename__ = "reminder_suggestions"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    couple_id = Column(UUID(as_uuid=True), ForeignKey("couples.id", ondelete="CASCADE"), nullable=False)
+    id = Column( default=uuid.uuid4)
+    user_id = Column( index=True)
+    couple_id = Column( nullable=False)
 
     # Suggestion details
     suggested_title = Column(String(255), nullable=False)
@@ -154,7 +155,7 @@ class ReminderSuggestion(Base):
     dismissed_at = Column(DateTime, nullable=True)
 
     # If accepted, link to created reminder
-    created_reminder_id = Column(UUID(as_uuid=True), ForeignKey("reminders.id", ondelete="SET NULL"), nullable=True)
+    created_reminder_id = Column( nullable=True)
 
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 

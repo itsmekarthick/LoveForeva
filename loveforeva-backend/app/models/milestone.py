@@ -1,19 +1,20 @@
 """Milestone model for Timeline pillar"""
-from sqlalchemy import Column, String, Boolean, DateTime, Text, JSONB, ForeignKey, Date, Integer, Index
-from sqlalchemy.dialects.postgresql import UUID, ARRAY
+from sqlalchemy import Column, String, Boolean, DateTime, Text, ForeignKey, Date, Integer, Index
+from sqlalchemy.dialects.postgresql import  ARRAY
 from datetime import datetime
 import uuid
 
 from app.core.database import Base
+from app.core.types import JSONType
 
 
 class Milestone(Base):
     """Milestones and memories in the relationship timeline"""
     __tablename__ = "milestones"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    couple_id = Column(UUID(as_uuid=True), ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
-    created_by_user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    id = Column( default=uuid.uuid4)
+    couple_id = Column( index=True)
+    created_by_user_id = Column( nullable=True)
 
     # Milestone details
     title = Column(String(255), nullable=False)
@@ -28,13 +29,13 @@ class Milestone(Base):
     location_lng = Column(String(20), nullable=True)
 
     # Media
-    photos = Column(JSONB, default=[], nullable=False)  # Array of photo URLs
-    videos = Column(JSONB, default=[], nullable=False)  # Array of video URLs
+    photos = Column(JSONType, default=[], nullable=False)  # Array of photo URLs
+    videos = Column(JSONType, default=[], nullable=False)  # Array of video URLs
     photo_count = Column(Integer, default=0, nullable=False)
 
     # Engagement
     notes = Column(Text, nullable=True)
-    emoji_reactions = Column(JSONB, default={}, nullable=False)  # {"👍": 2, "❤️": 5}
+    emoji_reactions = Column(JSONType, default={}, nullable=False)  # {"👍": 2, "❤️": 5}
     reaction_count = Column(Integer, default=0, nullable=False)
 
     # Visibility
@@ -44,11 +45,11 @@ class Milestone(Base):
 
     # Reminder link
     has_reminder = Column(Boolean, default=False, nullable=False)
-    reminder_id = Column(UUID(as_uuid=True), ForeignKey("reminders.id", ondelete="SET NULL"), nullable=True)
+    reminder_id = Column( nullable=True)
 
     # Metadata
-    tags = Column(JSONB, default=[], nullable=False)
-    custom_data = Column(JSONB, default={}, nullable=False)
+    tags = Column(JSONType, default=[], nullable=False)
+    custom_data = Column(JSONType, default={}, nullable=False)
 
     # Dates
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

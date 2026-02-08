@@ -1,17 +1,17 @@
 """User model"""
-from sqlalchemy import Column, String, Boolean, DateTime, Text, JSONB, Integer
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Column, String, Boolean, DateTime, Text, Integer
 from datetime import datetime
 import uuid
 
 from app.core.database import Base
+from app.core.types import JSONType, UUIDType
 
 
 class User(Base):
     """User model"""
     __tablename__ = "users"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
     email = Column(String(255), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
     first_name = Column(String(255), nullable=True)
@@ -27,10 +27,10 @@ class User(Base):
 
     # Push notifications
     fcm_token = Column(String(500), nullable=True)  # Firebase Cloud Messaging token
-    fcm_tokens = Column(JSONB, default=list, nullable=False)  # Multiple tokens (mobile/web)
+    fcm_tokens = Column(JSONType, default=list, nullable=False)  # Multiple tokens (mobile/web)
 
     # User preferences
-    reminder_preferences = Column(JSONB, default={
+    reminder_preferences = Column(JSONType, default={
         "default_lead_time_days": 7,
         "quiet_hours": {"start": "22:00", "end": "08:00"},
         "preferred_notification_time": "09:00",
@@ -39,7 +39,7 @@ class User(Base):
         "auto_create_gift_reminders": True
     }, nullable=False)
 
-    notification_settings = Column(JSONB, default={
+    notification_settings = Column(JSONType, default={
         "push": True,
         "email": True,
         "sms": False
@@ -47,10 +47,10 @@ class User(Base):
 
     # Metadata
     profile_complete = Column(Boolean, default=False)
-    interests = Column(JSONB, default=list, nullable=False)  # User's interests
-    hobbies = Column(JSONB, default=list, nullable=False)  # User's hobbies
-    favorite_colors = Column(JSONB, default=list, nullable=False)
-    wish_list = Column(JSONB, default=list, nullable=False)
+    interests = Column(JSONType, default=list, nullable=False)  # User's interests
+    hobbies = Column(JSONType, default=list, nullable=False)  # User's hobbies
+    favorite_colors = Column(JSONType, default=list, nullable=False)
+    wish_list = Column(JSONType, default=list, nullable=False)
 
     # Dates
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

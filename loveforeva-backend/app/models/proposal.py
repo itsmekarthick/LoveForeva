@@ -1,20 +1,21 @@
 """Proposal planning models"""
-from sqlalchemy import Column, String, Boolean, DateTime, Text, JSONB, ForeignKey, Float, Integer, Index
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Column, String, Boolean, DateTime, Text, ForeignKey, Float, Integer, Index
+from sqlalchemy.dialects.postgresql import 
 from datetime import datetime
 import uuid
 
 from app.core.database import Base
+from app.core.types import JSONType
 
 
 class Proposal(Base):
     """Proposal planning and execution"""
     __tablename__ = "proposals"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    couple_id = Column(UUID(as_uuid=True), ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
-    planner_user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    recipient_user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    id = Column( default=uuid.uuid4)
+    couple_id = Column( index=True)
+    planner_user_id = Column( nullable=True)
+    recipient_user_id = Column( nullable=True)
 
     # Proposal details
     title = Column(String(255), nullable=False, default="The Proposal")
@@ -37,7 +38,7 @@ class Proposal(Base):
     proposed_in_advance_days = Column(Integer, nullable=True)
 
     # Ring details
-    ring_details = Column(JSONB, default={}, nullable=False)
+    ring_details = Column(JSONType, default={}, nullable=False)
     # {"budget": 5000, "style": "classic", "metal": "white gold", "saved_rings": []}
     ring_purchase_link = Column(String(500), nullable=True)
     ring_vendor = Column(String(255), nullable=True)
@@ -45,18 +46,18 @@ class Proposal(Base):
 
     # Vendor details
     photographer_id = Column(String(255), nullable=True)
-    photographer_details = Column(JSONB, default={}, nullable=False)
+    photographer_details = Column(JSONType, default={}, nullable=False)
     venue_id = Column(String(255), nullable=True)
-    venue_details = Column(JSONB, default={}, nullable=False)
+    venue_details = Column(JSONType, default={}, nullable=False)
 
     # Planning checklist
-    checklist_items = Column(JSONB, default=[], nullable=False)
+    checklist_items = Column(JSONType, default=[], nullable=False)
     # [{"task": "Buy ring", "completed": true, "due_date": "2026-01-15"}]
     completion_percentage = Column(Float, default=0, nullable=False)
 
     # Guest list (if applicable)
     invite_guests = Column(Boolean, default=False, nullable=False)
-    guest_list = Column(JSONB, default=[], nullable=False)
+    guest_list = Column(JSONType, default=[], nullable=False)
     # [{"name": "John", "email": "john@email.com", "status": "invited"}]
 
     # Proposal outcome
@@ -64,22 +65,22 @@ class Proposal(Base):
     said_yes_date = Column(DateTime, nullable=True)
 
     # Media
-    proposal_photos = Column(JSONB, default=[], nullable=False)
-    proposal_videos = Column(JSONB, default=[], nullable=False)
+    proposal_photos = Column(JSONType, default=[], nullable=False)
+    proposal_videos = Column(JSONType, default=[], nullable=False)
     engagement_announcement_text = Column(Text, nullable=True)
 
     # Post-engagement
     engagement_ring_insurance = Column(Boolean, default=False, nullable=False)
-    insurance_details = Column(JSONB, default={}, nullable=False)
+    insurance_details = Column(JSONType, default={}, nullable=False)
     engagement_photo_shoot_booked = Column(Boolean, default=False, nullable=False)
 
     # Reminder link
     has_reminder = Column(Boolean, default=False, nullable=False)
-    reminder_id = Column(UUID(as_uuid=True), ForeignKey("reminders.id", ondelete="SET NULL"), nullable=True)
+    reminder_id = Column( nullable=True)
 
     # Auto-adds to timeline
     auto_added_to_milestone = Column(Boolean, default=False, nullable=False)
-    created_milestone_id = Column(UUID(as_uuid=True), ForeignKey("milestones.id", ondelete="SET NULL"), nullable=True)
+    created_milestone_id = Column( nullable=True)
 
     # Public sharing
     is_public = Column(Boolean, default=False, nullable=False)
@@ -87,8 +88,8 @@ class Proposal(Base):
     featured_proposal = Column(Boolean, default=False, nullable=False)
 
     # Metadata
-    tags = Column(JSONB, default=[], nullable=False)
-    custom_data = Column(JSONB, default={}, nullable=False)
+    tags = Column(JSONType, default=[], nullable=False)
+    custom_data = Column(JSONType, default={}, nullable=False)
 
     # Dates
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

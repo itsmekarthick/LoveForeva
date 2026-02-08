@@ -1,19 +1,20 @@
 """Date idea and planning models"""
-from sqlalchemy import Column, String, Boolean, DateTime, Text, JSONB, ForeignKey, Date, Float, Integer, Index
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Column, String, Boolean, DateTime, Text, ForeignKey, Date, Float, Integer, Index
+from sqlalchemy.dialects.postgresql import 
 from datetime import datetime
 import uuid
 
 from app.core.database import Base
+from app.core.types import JSONType
 
 
 class DateIdea(Base):
     """Date ideas with detailed planning"""
     __tablename__ = "date_ideas"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    couple_id = Column(UUID(as_uuid=True), ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
-    created_by_user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    id = Column( default=uuid.uuid4)
+    couple_id = Column( index=True)
+    created_by_user_id = Column( nullable=True)
 
     # Date details
     title = Column(String(255), nullable=False)
@@ -27,18 +28,18 @@ class DateIdea(Base):
     duration_minutes = Column(Integer, nullable=True)
 
     # Itinerary
-    itinerary = Column(JSONB, default=[], nullable=False)
+    itinerary = Column(JSONType, default=[], nullable=False)
     # [{"step": 1, "time": "19:00", "activity": "...", "location": "...", "cost": 50}]
 
     # Location & Booking
     location = Column(String(255), nullable=True)
     location_lat = Column(String(20), nullable=True)
     location_lng = Column(String(20), nullable=True)
-    booking_links = Column(JSONB, default=[], nullable=False)  # Affiliate links
+    booking_links = Column(JSONType, default=[], nullable=False)  # Affiliate links
     # [{"provider": "openTable", "url": "...", "commission": "5%"}]
 
     # Details
-    what_to_bring = Column(JSONB, default=[], nullable=False)  # ["umbrella", "comfortable shoes"]
+    what_to_bring = Column(JSONType, default=[], nullable=False)  # ["umbrella", "comfortable shoes"]
     tips = Column(Text, nullable=True)
 
     # AI Generated
@@ -51,7 +52,7 @@ class DateIdea(Base):
 
     # Reminder
     has_reminder = Column(Boolean, default=False, nullable=False)
-    reminder_id = Column(UUID(as_uuid=True), ForeignKey("reminders.id", ondelete="SET NULL"), nullable=True)
+    reminder_id = Column( nullable=True)
 
     # Community features
     likes_count = Column(Integer, default=0, nullable=False)
@@ -60,8 +61,8 @@ class DateIdea(Base):
     is_featured = Column(Boolean, default=False, nullable=False)
 
     # Metadata
-    tags = Column(JSONB, default=[], nullable=False)
-    custom_data = Column(JSONB, default={}, nullable=False)
+    tags = Column(JSONType, default=[], nullable=False)
+    custom_data = Column(JSONType, default={}, nullable=False)
 
     # Dates
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
@@ -82,9 +83,9 @@ class DateExecution(Base):
     """Tracking of actual dates and outcomes"""
     __tablename__ = "date_executions"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    couple_id = Column(UUID(as_uuid=True), ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
-    date_idea_id = Column(UUID(as_uuid=True), ForeignKey("date_ideas.id", ondelete="SET NULL"), nullable=True)
+    id = Column( default=uuid.uuid4)
+    couple_id = Column( index=True)
+    date_idea_id = Column( nullable=True)
 
     # Execution details
     title = Column(String(255), nullable=False)
@@ -97,15 +98,15 @@ class DateExecution(Base):
     feedback = Column(Text, nullable=True)
 
     # Media from the date
-    photos = Column(JSONB, default=[], nullable=False)
-    videos = Column(JSONB, default=[], nullable=False)
+    photos = Column(JSONType, default=[], nullable=False)
+    videos = Column(JSONType, default=[], nullable=False)
 
     # Actual cost
     actual_cost = Column(Float, nullable=True)
 
     # Auto-adds to timeline
     auto_added_to_milestone = Column(Boolean, default=False, nullable=False)
-    created_milestone_id = Column(UUID(as_uuid=True), ForeignKey("milestones.id", ondelete="SET NULL"), nullable=True)
+    created_milestone_id = Column( nullable=True)
 
     # Dates
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

@@ -1,21 +1,22 @@
 """Couple model"""
-from sqlalchemy import Column, String, Boolean, DateTime, Text, JSONB, ForeignKey, Index
-from sqlalchemy.dialects.postgresql import UUID, ARRAY
+from sqlalchemy import Column, String, Boolean, DateTime, Text, ForeignKey, Index
+from sqlalchemy.dialects.postgresql import ARRAY
 from datetime import datetime
 import uuid
 
 from app.core.database import Base
+from app.core.types import JSONType, UUIDType
 
 
 class Couple(Base):
     """Couple model - represents a relationship between two users"""
     __tablename__ = "couples"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
 
     # User IDs - both must be unique
-    user1_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    user2_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    user1_id = Column(UUIDType, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    user2_id = Column(UUIDType, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Couple information
     couple_name = Column(String(255), nullable=True)  # Couple nickname (e.g., "Sarah & Mike")
@@ -30,7 +31,7 @@ class Couple(Base):
     language = Column(String(10), default="en", nullable=False)
 
     # Budget tracking
-    monthly_budget = Column(JSONB, default={
+    monthly_budget = Column(JSONType, default={
         "dates": 200,
         "gifts": 150,
         "experiences": 300,
@@ -38,7 +39,7 @@ class Couple(Base):
     }, nullable=False)
 
     # Auto-reminder settings
-    auto_reminder_settings = Column(JSONB, default={
+    auto_reminder_settings = Column(JSONType, default={
         "anniversary_reminder": True,
         "monthiversary_reminder": False,
         "birthday_reminders": True,
@@ -47,8 +48,8 @@ class Couple(Base):
     }, nullable=False)
 
     # Partner profiles (stores info about each other)
-    user1_profile = Column(JSONB, default={}, nullable=False)  # Info user2 shared about themselves
-    user2_profile = Column(JSONB, default={}, nullable=False)  # Info user1 shared about themselves
+    user1_profile = Column(JSONType, default={}, nullable=False)  # Info user2 shared about themselves
+    user2_profile = Column(JSONType, default={}, nullable=False)  # Info user1 shared about themselves
 
     # Shared settings
     is_private = Column(Boolean, default=True, nullable=False)  # Private to couple or share publicly
