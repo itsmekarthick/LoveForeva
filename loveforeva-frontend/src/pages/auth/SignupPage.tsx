@@ -107,7 +107,7 @@ const SignupPage: React.FC = () => {
         </section>
 
         {/* Right Panel - Signup Form */}
-        <section className="flex items-center justify-center">
+        <section className="flex items-start justify-center overflow-y-auto pt-6">
           <div className="w-full max-w-sm">
             {/* Card */}
             <div className="rounded-3xl border border-rose-200/70 bg-white/95 p-6 shadow-xl shadow-rose-100/50 backdrop-blur-sm">
