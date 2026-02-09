@@ -1,10 +1,10 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
-import { RootState } from '../redux/store';
+import type { RootState } from '../redux/store';
 
 const DashboardPage: React.FC = () => {
-  const { couple } = useSelector((state: RootState) => state.couple);
   const { user } = useSelector((state: RootState) => state.user);
+  const couple = null; // Couple data will be fetched from backend
 
   return (
     <div className="p-8 space-y-8">

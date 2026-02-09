@@ -14,9 +14,9 @@ async def init_redis():
     """Initialize Redis connection"""
     global redis_client
 
-    # Skip Redis initialization in testing environment
-    if os.environ.get("ENVIRONMENT") == "testing":
-        logger.info("Skipping Redis initialization in testing environment")
+    # Skip Redis initialization in testing or development environment
+    if settings.ENVIRONMENT in ["testing", "development"]:
+        logger.info(f"Skipping Redis initialization in {settings.ENVIRONMENT} environment")
         return
 
     try:
@@ -37,7 +37,7 @@ async def close_redis():
     global redis_client
 
     # Skip close in testing environment
-    if os.environ.get("ENVIRONMENT") == "testing":
+    if settings.ENVIRONMENT == "testing":
         return
 
     if redis_client:

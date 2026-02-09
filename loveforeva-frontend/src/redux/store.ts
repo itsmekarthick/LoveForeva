@@ -6,7 +6,7 @@ import dateIdeasReducer from './slices/dateIdeasSlice';
 import giftsReducer from './slices/giftsSlice';
 import proposalReducer from './slices/proposalSlice';
 
-export const store = configureStore({
+const store = configureStore({
   reducer: {
     auth: authReducer,
     user: userReducer,
@@ -17,5 +17,6 @@ export const store = configureStore({
   },
 });
 
+export { store };
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

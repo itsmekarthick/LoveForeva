@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { AppDispatch, RootState } from '../redux/store';
+import type { AppDispatch, RootState } from '../redux/store';
 
 const ProfilePage: React.FC = () => {
   const { user } = useSelector((state: RootState) => state.user);

@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 interface User {
   id: string;
@@ -36,11 +36,11 @@ const userSlice = createSlice({
       state.loading = true;
       state.error = null;
     },
-    fetchUserSuccess: (state, action: PayloadAction<User>) => {
+    fetchUserSuccess: (state, action: any) => {
       state.user = action.payload;
       state.loading = false;
     },
-    fetchUserFailure: (state, action: PayloadAction<string>) => {
+    fetchUserFailure: (state, action: any) => {
       state.loading = false;
       state.error = action.payload;
     },
@@ -48,15 +48,15 @@ const userSlice = createSlice({
       state.loading = true;
       state.error = null;
     },
-    updateUserSuccess: (state, action: PayloadAction<User>) => {
+    updateUserSuccess: (state, action: any) => {
       state.user = action.payload;
       state.loading = false;
     },
-    updateUserFailure: (state, action: PayloadAction<string>) => {
+    updateUserFailure: (state, action: any) => {
       state.loading = false;
       state.error = action.payload;
     },
-    setUser: (state, action: PayloadAction<User>) => {
+    setUser: (state, action: any) => {
       state.user = action.payload;
     },
   },

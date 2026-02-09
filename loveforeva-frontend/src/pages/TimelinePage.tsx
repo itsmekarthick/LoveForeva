@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { RootState } from '../redux/store';
 
 const TimelinePage: React.FC = () => {
-  const { couple } = useSelector((state: RootState) => state.couple);
   const [milestones, setMilestones] = useState([
     { id: 1, title: 'First Date', date: '2020-02-14', emoji: '☕', description: 'Our beautiful first date' },
     { id: 2, title: '1 Year Anniversary', date: '2021-02-14', emoji: '🎉', description: 'Celebrating one year' },

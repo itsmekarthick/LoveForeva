@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 interface Gift {
   id: string;
@@ -34,27 +34,27 @@ const giftsSlice = createSlice({
       state.loading = true;
       state.error = null;
     },
-    fetchGiftsSuccess: (state, action: PayloadAction<Gift[]>) => {
+    fetchGiftsSuccess: (state, action: any) => {
       state.gifts = action.payload;
       state.loading = false;
     },
-    fetchGiftsFailure: (state, action: PayloadAction<string>) => {
+    fetchGiftsFailure: (state, action: any) => {
       state.loading = false;
       state.error = action.payload;
     },
-    addGift: (state, action: PayloadAction<Gift>) => {
+    addGift: (state, action: any) => {
       state.gifts.unshift(action.payload);
     },
-    updateGift: (state, action: PayloadAction<Gift>) => {
+    updateGift: (state, action: any) => {
       const index = state.gifts.findIndex((g) => g.id === action.payload.id);
       if (index !== -1) {
         state.gifts[index] = action.payload;
       }
     },
-    deleteGift: (state, action: PayloadAction<string>) => {
+    deleteGift: (state, action: any) => {
       state.gifts = state.gifts.filter((g) => g.id !== action.payload);
     },
-    setFilterStatus: (state, action: PayloadAction<string>) => {
+    setFilterStatus: (state, action: any) => {
       state.filterStatus = action.payload;
     },
   },

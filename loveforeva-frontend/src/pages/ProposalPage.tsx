@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { RootState } from '../redux/store';
 
 const ProposalPage: React.FC = () => {
-  const { couple } = useSelector((state: RootState) => state.couple);
   const [checklist, setChecklist] = useState([
     { id: 1, title: 'Choose the Ring', completed: false, category: 'ring' },
     { id: 2, title: 'Scout Venue', completed: true, category: 'venue' },

@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 interface ChecklistItem {
   id: string;
@@ -33,7 +33,7 @@ const proposalSlice = createSlice({
       state.loading = true;
       state.error = null;
     },
-    fetchProposalSuccess: (state, action: PayloadAction<ProposalState>) => {
+    fetchProposalSuccess: (state, action: any) => {
       state.checklistItems = action.payload.checklistItems;
       state.budget = action.payload.budget;
       state.completionPercentage = action.payload.completionPercentage;
@@ -41,29 +41,29 @@ const proposalSlice = createSlice({
       state.targetDate = action.payload.targetDate;
       state.loading = false;
     },
-    fetchProposalFailure: (state, action: PayloadAction<string>) => {
+    fetchProposalFailure: (state, action: any) => {
       state.loading = false;
       state.error = action.payload;
     },
-    addChecklistItem: (state, action: PayloadAction<ChecklistItem>) => {
+    addChecklistItem: (state, action: any) => {
       state.checklistItems.push(action.payload);
       updateCompletionPercentage(state);
     },
-    toggleChecklistItem: (state, action: PayloadAction<string>) => {
+    toggleChecklistItem: (state, action: any) => {
       const item = state.checklistItems.find((i) => i.id === action.payload);
       if (item) {
         item.completed = !item.completed;
       }
       updateCompletionPercentage(state);
     },
-    deleteChecklistItem: (state, action: PayloadAction<string>) => {
+    deleteChecklistItem: (state, action: any) => {
       state.checklistItems = state.checklistItems.filter((i) => i.id !== action.payload);
       updateCompletionPercentage(state);
     },
-    setBudget: (state, action: PayloadAction<number>) => {
+    setBudget: (state, action: any) => {
       state.budget = action.payload;
     },
-    setProposalDates: (state, action: PayloadAction<{ startDate: string; targetDate: string }>) => {
+    setProposalDates: (state, action: any) => {
       state.startDate = action.payload.startDate;
       state.targetDate = action.payload.targetDate;
     },

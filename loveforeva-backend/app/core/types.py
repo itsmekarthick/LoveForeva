@@ -27,10 +27,10 @@ class SQLiteUUID(TypeDecorator):
 
 
 # Use JSONB for PostgreSQL, JSON for others (like SQLite for testing)
-if os.environ.get("ENVIRONMENT") == "testing":
-    # Use custom UUID type for SQLite testing
+if os.environ.get("ENVIRONMENT") == "testing" or "sqlite" in os.environ.get("DATABASE_URL", "").lower():
+    # Use custom UUID type for SQLite testing/development
     UUIDType = SQLiteUUID(36)
-    # Use JSON for SQLite testing
+    # Use JSON for SQLite testing/development
     JSONType = JSON
 else:
     # Use PostgreSQL types

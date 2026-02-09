@@ -1,7 +1,7 @@
 """Authentication API endpoints"""
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.core.database import get_db
 from app.core.security import (
@@ -11,7 +11,7 @@ from app.core.security import (
 from app.core.exceptions import InvalidCredentials, UserAlreadyExists
 from app.models.user import User
 from app.schemas.common import SignUpRequest, SignInRequest, TokenResponse, RefreshTokenRequest
-from datetime import timedelta
+from datetime import timedelta, datetime
 import logging
 
 logger = logging.getLogger(__name__)
@@ -112,8 +112,9 @@ async def signin(request: SignInRequest, db: AsyncSession = Depends(get_db)):
     )
 
     # Update last login
-    user.last_login = __import__('datetime').datetime.utcnow()
-    db.add(user)
+    await db.execute(
+        update(User).where(User.id == user.id).values(last_login=datetime.utcnow())
+    )
     await db.commit()
 
     logger.info(f"User logged in: {user.email}")

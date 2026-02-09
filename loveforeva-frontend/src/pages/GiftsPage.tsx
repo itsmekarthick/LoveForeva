@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { RootState } from '../redux/store';
 
 const GiftsPage: React.FC = () => {
-  const { couple } = useSelector((state: RootState) => state.couple);
   const [gifts, setGifts] = useState([
     { id: 1, title: 'Luxury Candle Set', price: 45, status: 'purchased', occasion: 'Anniversary', emoji: '🕯️' },
     { id: 2, title: 'Couples Spa Package', price: 200, status: 'wishlist', occasion: "Valentine's Day", emoji: '🧖' },

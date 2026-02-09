@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { AppDispatch, RootState } from './redux/store';
+import type { AppDispatch, RootState } from './redux/store';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import DashboardPage from './pages/DashboardPage';
@@ -35,37 +35,29 @@ function App() {
 
   return (
     <Router>
-      <Routes>
-        {/* Public Routes */}
-        {!isAuthenticated && (
-          <>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-            <Route path="*" element={<Navigate to="/login" replace />} />
-          </>
-        )}
-
-        {/* Protected Routes */}
-        {isAuthenticated && (
-          <>
-            <div className="flex h-screen bg-gray-50">
-              <Sidebar />
-              <main className="flex-1 overflow-y-auto">
-                <Routes>
-                  <Route path="/" element={<DashboardPage />} />
-                  <Route path="/dashboard" element={<DashboardPage />} />
-                  <Route path="/timeline" element={<TimelinePage />} />
-                  <Route path="/dates" element={<DateIdeasPage />} />
-                  <Route path="/gifts" element={<GiftsPage />} />
-                  <Route path="/proposal" element={<ProposalPage />} />
-                  <Route path="/profile" element={<ProfilePage />} />
-                  <Route path="*" element={<Navigate to="/dashboard" replace />} />
-                </Routes>
-              </main>
-            </div>
-          </>
-        )}
-      </Routes>
+      {isAuthenticated ? (
+        <div className="flex h-screen bg-gray-50">
+          <Sidebar />
+          <main className="flex-1 overflow-y-auto">
+            <Routes>
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/timeline" element={<TimelinePage />} />
+              <Route path="/dates" element={<DateIdeasPage />} />
+              <Route path="/gifts" element={<GiftsPage />} />
+              <Route path="/proposal" element={<ProposalPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+          </main>
+        </div>
+      ) : (
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      )}
     </Router>
   );
 }

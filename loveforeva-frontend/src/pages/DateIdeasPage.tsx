@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { RootState } from '../redux/store';
 
 const DateIdeasPage: React.FC = () => {
-  const { couple } = useSelector((state: RootState) => state.couple);
   const [dateIdeas, setDateIdeas] = useState([
     { id: 1, title: 'Sunset Picnic at the Beach', budget: 50, duration: '3 hours', location: 'Beach', emoji: '🏖️' },
     { id: 2, title: 'Cooking Class Adventure', budget: 80, duration: '2.5 hours', location: 'Studio', emoji: '👨‍🍳' },

@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 interface Milestone {
   id: string;
@@ -33,27 +33,27 @@ const milestonesSlice = createSlice({
       state.loading = true;
       state.error = null;
     },
-    fetchMilestonesSuccess: (state, action: PayloadAction<Milestone[]>) => {
+    fetchMilestonesSuccess: (state, action: any) => {
       state.milestones = action.payload;
       state.loading = false;
     },
-    fetchMilestonesFailure: (state, action: PayloadAction<string>) => {
+    fetchMilestonesFailure: (state, action: any) => {
       state.loading = false;
       state.error = action.payload;
     },
-    addMilestone: (state, action: PayloadAction<Milestone>) => {
+    addMilestone: (state, action: any) => {
       state.milestones.unshift(action.payload);
     },
-    updateMilestone: (state, action: PayloadAction<Milestone>) => {
+    updateMilestone: (state, action: any) => {
       const index = state.milestones.findIndex((m) => m.id === action.payload.id);
       if (index !== -1) {
         state.milestones[index] = action.payload;
       }
     },
-    deleteMilestone: (state, action: PayloadAction<string>) => {
+    deleteMilestone: (state, action: any) => {
       state.milestones = state.milestones.filter((m) => m.id !== action.payload);
     },
-    setFilter: (state, action: PayloadAction<string>) => {
+    setFilter: (state, action: any) => {
       state.filter = action.payload;
     },
   },

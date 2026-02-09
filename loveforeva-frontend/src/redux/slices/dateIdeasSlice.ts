@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 interface DateIdea {
   id: string;
@@ -35,27 +35,27 @@ const dateIdeasSlice = createSlice({
       state.loading = true;
       state.error = null;
     },
-    fetchIdeasSuccess: (state, action: PayloadAction<DateIdea[]>) => {
+    fetchIdeasSuccess: (state, action: any) => {
       state.ideas = action.payload;
       state.loading = false;
     },
-    fetchIdeasFailure: (state, action: PayloadAction<string>) => {
+    fetchIdeasFailure: (state, action: any) => {
       state.loading = false;
       state.error = action.payload;
     },
-    toggleSaveIdea: (state, action: PayloadAction<string>) => {
+    toggleSaveIdea: (state, action: any) => {
       const idea = state.ideas.find((i) => i.id === action.payload);
       if (idea) {
         idea.saved = !idea.saved;
       }
     },
-    setFilterBudget: (state, action: PayloadAction<string>) => {
+    setFilterBudget: (state, action: any) => {
       state.filterBudget = action.payload;
     },
-    setFilterCategory: (state, action: PayloadAction<string>) => {
+    setFilterCategory: (state, action: any) => {
       state.filterCategory = action.payload;
     },
-    generateNewIdeas: (state, action: PayloadAction<DateIdea[]>) => {
+    generateNewIdeas: (state, action: any) => {
       state.ideas = [...state.ideas, ...action.payload];
     },
   },
