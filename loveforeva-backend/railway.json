@@ -1,0 +1,10 @@
+{
+  "environments": {
+    "production": {
+      "builder": "nixpacks",
+      "postgres": {
+        "version": "15"
+      }
+    }
+  }
+}

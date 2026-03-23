@@ -77,6 +77,11 @@ class Settings(BaseSettings):
     AMAZON_AFFILIATE_TAG: str = ""
     ETSY_API_KEY: str = ""
 
+    # Supabase
+    SUPABASE_URL: str = ""
+    SUPABASE_PUBLISHABLE_KEY: str = ""
+    SUPABASE_CONNECTION_STRING: str = ""
+
     class Config:
         env_file = ".env"
         case_sensitive = True
