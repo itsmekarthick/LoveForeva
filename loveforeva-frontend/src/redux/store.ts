@@ -5,6 +5,7 @@ import milestonesReducer from './slices/milestonesSlice';
 import dateIdeasReducer from './slices/dateIdeasSlice';
 import giftsReducer from './slices/giftsSlice';
 import proposalReducer from './slices/proposalSlice';
+import dashboardReducer from './slices/dashboardSlice';
 
 const store = configureStore({
   reducer: {
@@ -14,6 +15,7 @@ const store = configureStore({
     dateIdeas: dateIdeasReducer,
     gifts: giftsReducer,
     proposal: proposalReducer,
+    dashboard: dashboardReducer,
   },
 });
 

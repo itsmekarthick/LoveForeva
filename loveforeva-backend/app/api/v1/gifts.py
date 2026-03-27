@@ -262,6 +262,83 @@ async def create_gift(
         )
 
 
+@router.put("/{gift_id}", status_code=status.HTTP_200_OK)
+async def update_gift(
+    gift_id: str,
+    request: CreateGiftRequest,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Update a gift
+
+    **Endpoint**: `PUT /api/v1/gifts/{gift_id}`
+    """
+    try:
+        from app.models.gift import Gift
+        from uuid import UUID
+
+        result = await db.execute(
+            select(Gift).where(Gift.id == UUID(gift_id))
+        )
+        gift = result.scalar_one_or_none()
+
+        if not gift:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Gift not found")
+
+        for key, value in request.dict(exclude_unset=True).items():
+            setattr(gift, key, value)
+
+        db.add(gift)
+        await db.commit()
+        await db.refresh(gift)
+
+        return {
+            "id": str(gift.id),
+            "gift_name": gift.gift_name,
+            "occasion": gift.occasion,
+            "category": gift.category,
+            "price": gift.price,
+            "status": gift.status,
+            "recipient_rating": gift.recipient_rating,
+            "occasion_date": gift.occasion_date.isoformat() if gift.occasion_date else None,
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+
+@router.delete("/{gift_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_gift(
+    gift_id: str,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Delete a gift
+
+    **Endpoint**: `DELETE /api/v1/gifts/{gift_id}`
+    """
+    try:
+        from app.models.gift import Gift
+        from uuid import UUID
+
+        result = await db.execute(
+            select(Gift).where(Gift.id == UUID(gift_id))
+        )
+        gift = result.scalar_one_or_none()
+
+        if not gift:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Gift not found")
+
+        await db.delete(gift)
+        await db.commit()
+        return None
+
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+
 @router.get("/stats", response_model=GiftStatsResponse)
 async def get_gift_stats(
     user_id: str = Depends(get_current_user_id),

@@ -259,6 +259,128 @@ async def update_proposal(
         )
 
 
+@router.post("/{proposal_id}/checklist", response_model=dict)
+async def add_checklist_item(
+    proposal_id: str,
+    request: dict,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Add a checklist item to proposal
+
+    **Endpoint**: `POST /api/v1/proposals/{proposal_id}/checklist`
+    """
+    try:
+        import uuid as uuid_module
+
+        result = await db.execute(select(Proposal).where(Proposal.id == proposal_id))
+        proposal = result.scalar_one_or_none()
+
+        if not proposal:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proposal not found")
+
+        items = list(proposal.checklist_items or [])
+        new_item = {
+            "id": str(uuid_module.uuid4()),
+            "title": request.get("title", ""),
+            "completed": False,
+            "category": request.get("category", "general"),
+            "importance": request.get("importance", "medium"),
+        }
+        items.append(new_item)
+        proposal.checklist_items = items
+
+        completed = sum(1 for i in items if i.get("completed"))
+        proposal.completion_percentage = round((completed / len(items)) * 100) if items else 0
+
+        db.add(proposal)
+        await db.commit()
+        await db.refresh(proposal)
+
+        return {
+            "checklist_items": proposal.checklist_items,
+            "completion_percentage": proposal.completion_percentage,
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+
+@router.patch("/{proposal_id}/checklist/{item_id}", response_model=dict)
+async def toggle_checklist_item(
+    proposal_id: str,
+    item_id: str,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Toggle a checklist item's completed state
+
+    **Endpoint**: `PATCH /api/v1/proposals/{proposal_id}/checklist/{item_id}`
+    """
+    try:
+        result = await db.execute(select(Proposal).where(Proposal.id == proposal_id))
+        proposal = result.scalar_one_or_none()
+
+        if not proposal:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proposal not found")
+
+        items = list(proposal.checklist_items or [])
+        for item in items:
+            if item.get("id") == item_id:
+                item["completed"] = not item.get("completed", False)
+                break
+
+        proposal.checklist_items = items
+        completed = sum(1 for i in items if i.get("completed"))
+        proposal.completion_percentage = round((completed / len(items)) * 100) if items else 0
+
+        db.add(proposal)
+        await db.commit()
+        await db.refresh(proposal)
+
+        return {
+            "checklist_items": proposal.checklist_items,
+            "completion_percentage": proposal.completion_percentage,
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+
+@router.delete("/{proposal_id}/checklist/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_checklist_item(
+    proposal_id: str,
+    item_id: str,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Delete a checklist item
+
+    **Endpoint**: `DELETE /api/v1/proposals/{proposal_id}/checklist/{item_id}`
+    """
+    try:
+        result = await db.execute(select(Proposal).where(Proposal.id == proposal_id))
+        proposal = result.scalar_one_or_none()
+
+        if not proposal:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proposal not found")
+
+        items = [i for i in (proposal.checklist_items or []) if i.get("id") != item_id]
+        proposal.checklist_items = items
+        completed = sum(1 for i in items if i.get("completed"))
+        proposal.completion_percentage = round((completed / len(items)) * 100) if items else 0
+
+        db.add(proposal)
+        await db.commit()
+        return None
+
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+
 @router.get("/checklist/{proposal_id}", response_model=List[dict])
 async def get_proposal_checklist(
     proposal_id: str,

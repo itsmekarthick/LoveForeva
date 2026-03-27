@@ -1,93 +1,174 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import api from '../../services/api';
 
 interface ChecklistItem {
   id: string;
   title: string;
   completed: boolean;
   category: string;
+  importance: string;
+}
+
+interface Proposal {
+  id: string;
+  title: string;
+  planning_stage: string;
+  completion_percentage: number;
+  she_said_yes: boolean | null;
+  planned_proposal_date: string | null;
+  budget: number | null;
+  created_at: string;
 }
 
 interface ProposalState {
-  budget: number;
-  completionPercentage: number;
-  checklistItems: ChecklistItem[];
+  proposal: Proposal | null;
+  checklist: ChecklistItem[];
   loading: boolean;
   error: string | null;
-  startDate?: string;
-  targetDate?: string;
 }
 
 const initialState: ProposalState = {
-  budget: 5000,
-  completionPercentage: 0,
-  checklistItems: [],
+  proposal: null,
+  checklist: [],
   loading: false,
   error: null,
 };
+
+export const fetchProposal = createAsyncThunk(
+  'proposal/fetch',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get('/proposals');
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.detail || 'Failed to fetch proposal');
+    }
+  }
+);
+
+export const fetchProposalChecklist = createAsyncThunk(
+  'proposal/fetchChecklist',
+  async (proposalId: string, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`/proposals/checklist/${proposalId}`);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.detail || 'Failed to fetch checklist');
+    }
+  }
+);
+
+export const createProposal = createAsyncThunk(
+  'proposal/create',
+  async (
+    data: { title?: string; vision?: string; proposal_type?: string; location_preference?: string; budget?: number; planned_proposal_date?: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await api.post('/proposals', data);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.detail || 'Failed to create proposal');
+    }
+  }
+);
+
+export const addChecklistItem = createAsyncThunk(
+  'proposal/addChecklistItem',
+  async (
+    { proposalId, item }: { proposalId: string; item: { title: string; category?: string; importance?: string } },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await api.post(`/proposals/${proposalId}/checklist`, item);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.detail || 'Failed to add checklist item');
+    }
+  }
+);
+
+export const toggleChecklistItem = createAsyncThunk(
+  'proposal/toggleChecklistItem',
+  async (
+    { proposalId, itemId }: { proposalId: string; itemId: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await api.patch(`/proposals/${proposalId}/checklist/${itemId}`);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.detail || 'Failed to update checklist item');
+    }
+  }
+);
+
+export const deleteChecklistItem = createAsyncThunk(
+  'proposal/deleteChecklistItem',
+  async (
+    { proposalId, itemId }: { proposalId: string; itemId: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      await api.delete(`/proposals/${proposalId}/checklist/${itemId}`);
+      return itemId;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.detail || 'Failed to delete checklist item');
+    }
+  }
+);
 
 const proposalSlice = createSlice({
   name: 'proposal',
   initialState,
   reducers: {
-    fetchProposalStart: (state) => {
-      state.loading = true;
+    clearError: (state) => {
       state.error = null;
     },
-    fetchProposalSuccess: (state, action: any) => {
-      state.checklistItems = action.payload.checklistItems;
-      state.budget = action.payload.budget;
-      state.completionPercentage = action.payload.completionPercentage;
-      state.startDate = action.payload.startDate;
-      state.targetDate = action.payload.targetDate;
-      state.loading = false;
-    },
-    fetchProposalFailure: (state, action: any) => {
-      state.loading = false;
-      state.error = action.payload;
-    },
-    addChecklistItem: (state, action: any) => {
-      state.checklistItems.push(action.payload);
-      updateCompletionPercentage(state);
-    },
-    toggleChecklistItem: (state, action: any) => {
-      const item = state.checklistItems.find((i) => i.id === action.payload);
-      if (item) {
-        item.completed = !item.completed;
-      }
-      updateCompletionPercentage(state);
-    },
-    deleteChecklistItem: (state, action: any) => {
-      state.checklistItems = state.checklistItems.filter((i) => i.id !== action.payload);
-      updateCompletionPercentage(state);
-    },
-    setBudget: (state, action: any) => {
-      state.budget = action.payload;
-    },
-    setProposalDates: (state, action: any) => {
-      state.startDate = action.payload.startDate;
-      state.targetDate = action.payload.targetDate;
-    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchProposal.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchProposal.fulfilled, (state, action) => {
+        state.proposal = action.payload;
+        state.loading = false;
+      })
+      .addCase(fetchProposal.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      })
+      .addCase(fetchProposalChecklist.fulfilled, (state, action) => {
+        state.checklist = action.payload;
+      })
+      .addCase(createProposal.fulfilled, (state, action) => {
+        state.proposal = action.payload;
+        state.loading = false;
+      })
+      .addCase(addChecklistItem.fulfilled, (state, action) => {
+        state.checklist = action.payload.checklist_items || state.checklist;
+        if (state.proposal) {
+          state.proposal.completion_percentage = action.payload.completion_percentage;
+        }
+      })
+      .addCase(toggleChecklistItem.fulfilled, (state, action) => {
+        state.checklist = action.payload.checklist_items || state.checklist;
+        if (state.proposal) {
+          state.proposal.completion_percentage = action.payload.completion_percentage;
+        }
+      })
+      .addCase(deleteChecklistItem.fulfilled, (state, action) => {
+        state.checklist = state.checklist.filter((item) => item.id !== action.payload);
+        if (state.proposal && state.checklist.length > 0) {
+          const completed = state.checklist.filter((i) => i.completed).length;
+          state.proposal.completion_percentage = Math.round((completed / state.checklist.length) * 100);
+        }
+      });
   },
 });
 
-const updateCompletionPercentage = (state: ProposalState) => {
-  if (state.checklistItems.length === 0) {
-    state.completionPercentage = 0;
-  } else {
-    const completed = state.checklistItems.filter((i) => i.completed).length;
-    state.completionPercentage = Math.round((completed / state.checklistItems.length) * 100);
-  }
-};
-
-export const {
-  fetchProposalStart,
-  fetchProposalSuccess,
-  fetchProposalFailure,
-  addChecklistItem,
-  toggleChecklistItem,
-  deleteChecklistItem,
-  setBudget,
-  setProposalDates,
-} = proposalSlice.actions;
+export const { clearError } = proposalSlice.actions;
 
 export default proposalSlice.reducer;

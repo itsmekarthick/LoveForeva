@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from app.config import settings
 from app.core.database import init_db, close_db, engine, Base
 from app.core.redis import init_redis, close_redis
-from app.api.v1 import auth, users, couples, timeline, dates, gifts, reminders, proposals
+from app.api.v1 import auth, users, couples, timeline, dates, gifts, reminders, proposals, dashboard
 
 logger = logging.getLogger(__name__)
 
@@ -154,6 +154,11 @@ app.include_router(
     proposals.router,
     prefix="/api/v1/proposals",
     tags=["Proposals"]
+)
+app.include_router(
+    dashboard.router,
+    prefix="/api/v1/dashboard",
+    tags=["Dashboard"]
 )
 
 

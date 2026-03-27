@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios';
+import api from '../../services/api';
 
 interface User {
   id: string;
@@ -25,13 +25,11 @@ const initialState: AuthState = {
   error: null,
 };
 
-const API_URL = 'http://localhost:8000/api/v1';
-
 export const signIn = createAsyncThunk(
   'auth/signIn',
   async (credentials: { email: string; password: string }, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`${API_URL}/auth/signin`, credentials);
+      const response = await api.post('/auth/signin', credentials);
       return {
         token: response.data.access_token,
         user: response.data.user,
@@ -45,11 +43,11 @@ export const signIn = createAsyncThunk(
 export const signUp = createAsyncThunk(
   'auth/signUp',
   async (
-    data: { email: string; password: string; first_name: string; last_name: string },
+    data: { email: string; password: string; password_confirm: string; first_name: string; last_name: string },
     { rejectWithValue }
   ) => {
     try {
-      const response = await axios.post(`${API_URL}/auth/register`, data);
+      const response = await api.post('/auth/signup', data);
       return {
         token: response.data.access_token,
         user: response.data.user,

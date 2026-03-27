@@ -168,6 +168,71 @@ async def get_milestone(
     return MilestoneResponse.model_validate(milestone)
 
 
+@router.put("/milestones/{milestone_id}", response_model=MilestoneResponse)
+async def update_milestone(
+    milestone_id: UUID,
+    request: MilestoneCreate,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Update a milestone
+
+    **Endpoint**: `PUT /api/v1/timeline/milestones/{milestone_id}`
+    """
+    result = await db.execute(select(Milestone).where(Milestone.id == milestone_id))
+    milestone = result.scalar_one_or_none()
+
+    if not milestone:
+        raise MilestoneNotFound()
+
+    # Check authorization
+    couple_result = await db.execute(select(Couple).where(Couple.id == milestone.couple_id))
+    couple = couple_result.scalar_one_or_none()
+
+    if couple.user1_id != user_id and couple.user2_id != user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
+
+    for key, value in request.model_dump(exclude_unset=True).items():
+        setattr(milestone, key, value)
+
+    db.add(milestone)
+    await db.commit()
+    await db.refresh(milestone)
+
+    return MilestoneResponse.model_validate(milestone)
+
+
+@router.delete("/milestones/{milestone_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_milestone(
+    milestone_id: UUID,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Delete a milestone
+
+    **Endpoint**: `DELETE /api/v1/timeline/milestones/{milestone_id}`
+    """
+    result = await db.execute(select(Milestone).where(Milestone.id == milestone_id))
+    milestone = result.scalar_one_or_none()
+
+    if not milestone:
+        raise MilestoneNotFound()
+
+    # Check authorization
+    couple_result = await db.execute(select(Couple).where(Couple.id == milestone.couple_id))
+    couple = couple_result.scalar_one_or_none()
+
+    if couple.user1_id != user_id and couple.user2_id != user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
+
+    await db.delete(milestone)
+    await db.commit()
+
+    return None
+
+
 @router.get("/stats", response_model=dict)
 async def get_timeline_stats(
     user_id: str = Depends(get_current_user_id),

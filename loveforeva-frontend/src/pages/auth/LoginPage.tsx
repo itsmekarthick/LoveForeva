@@ -10,8 +10,8 @@ const LoginPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { loading, error } = useSelector((state: RootState) => state.auth);
-  const [email, setEmail] = useState('sarah@example.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -102,7 +102,7 @@ const LoginPage: React.FC = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="sarah@example.com"
+                  placeholder="you@example.com"
                   required
                 />
 
@@ -162,13 +162,6 @@ const LoginPage: React.FC = () => {
                   <div className="relative flex justify-center text-sm">
                     <span className="bg-white px-2 text-slate-500">or</span>
                   </div>
-                </div>
-
-                {/* Demo Credentials */}
-                <div className="rounded-lg bg-blue-50 border border-blue-200 p-2.5 text-xs text-blue-700">
-                  <p className="font-semibold mb-1">Demo:</p>
-                  <p className="text-xs">sarah@example.com</p>
-                  <p className="text-xs">password123</p>
                 </div>
 
                 {/* Sign Up Link */}
