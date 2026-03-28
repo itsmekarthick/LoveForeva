@@ -6,6 +6,7 @@ import { fetchGroup } from '../../redux/slices/groupsSlice';
 import { fetchAlbums, fetchAlbum, createAlbum, addPhoto, clearCurrentAlbum } from '../../redux/slices/gallerySlice';
 import Card from '../../components/Card';
 import ImageUpload from '../../components/ImageUpload';
+import { uploadImages, getImageUrl } from '../../services/imageUpload';
 
 const GroupGalleryPage: React.FC = () => {
   const { groupId } = useParams<{ groupId: string }>();
@@ -38,13 +39,16 @@ const GroupGalleryPage: React.FC = () => {
     setAlbumTitle('');
   };
 
-  const handleUploadPhotos = (files: File[]) => {
+  const handleUploadPhotos = async (files: File[]) => {
     if (!groupId || !selectedAlbumId) return;
-    // In production, upload to Supabase Storage first
-    files.forEach((file) => {
-      const url = URL.createObjectURL(file);
-      dispatch(addPhoto({ groupId, albumId: selectedAlbumId, data: { image_url: url } }));
-    });
+    try {
+      const urls = await uploadImages(files);
+      for (const url of urls) {
+        await dispatch(addPhoto({ groupId, albumId: selectedAlbumId, data: { image_url: url } }));
+      }
+    } catch (err) {
+      console.error('Failed to upload photos:', err);
+    }
   };
 
   return (
@@ -99,7 +103,7 @@ const GroupGalleryPage: React.FC = () => {
               {currentAlbum.photos.map((photo) => (
                 <div key={photo.id} className="aspect-square rounded-lg overflow-hidden bg-gray-100">
                   <img
-                    src={photo.thumbnail_url || photo.image_url}
+                    src={getImageUrl(photo.thumbnail_url || photo.image_url)}
                     alt={photo.caption || ''}
                     className="w-full h-full object-cover hover:scale-105 transition-transform"
                     loading="lazy"
@@ -131,7 +135,7 @@ const GroupGalleryPage: React.FC = () => {
               >
                 <div className="aspect-square bg-gradient-to-br from-pink-100 to-purple-100">
                   {album.cover_image_url && (
-                    <img src={album.cover_image_url} alt="" className="w-full h-full object-cover" />
+                    <img src={getImageUrl(album.cover_image_url)} alt="" className="w-full h-full object-cover" />
                   )}
                 </div>
                 <div className="p-3">

@@ -5,6 +5,7 @@ import type { AppDispatch, RootState } from '../redux/store';
 import { fetchPost, toggleLike, fetchComments, addComment, clearCurrentPost } from '../redux/slices/feedSlice';
 import LikeButton from '../components/LikeButton';
 import CommentSection from '../components/CommentSection';
+import { getImageUrl } from '../services/imageUpload';
 
 const PostDetailPage: React.FC = () => {
   const { postId } = useParams<{ postId: string }>();
@@ -33,7 +34,7 @@ const PostDetailPage: React.FC = () => {
       <div className="flex items-center gap-3 mb-4">
         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-300 to-purple-400 flex items-center justify-center text-white font-bold overflow-hidden">
           {currentPost.author.avatar_url ? (
-            <img src={currentPost.author.avatar_url} alt="" className="w-full h-full object-cover" />
+            <img src={getImageUrl(currentPost.author.avatar_url)} alt="" className="w-full h-full object-cover" />
           ) : (
             currentPost.author.first_name.charAt(0)
           )}
@@ -48,7 +49,7 @@ const PostDetailPage: React.FC = () => {
       {currentPost.media && currentPost.media.length > 0 && (
         <div className="rounded-xl overflow-hidden mb-4">
           {currentPost.media.map((m, i) => (
-            <img key={i} src={m.url} alt="" className="w-full" />
+            <img key={i} src={getImageUrl(m.url)} alt="" className="w-full" />
           ))}
         </div>
       )}

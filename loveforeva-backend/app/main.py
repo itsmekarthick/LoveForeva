@@ -5,15 +5,17 @@ Main entry point for the backend API
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.openapi.utils import get_openapi
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from app.config import settings
 from app.core.database import init_db, close_db, engine, Base
 from app.core.redis import init_redis, close_redis
 from app.api.v1 import auth, users, couples, timeline, dates, gifts, reminders, proposals, dashboard
-from app.api.v2 import groups as v2_groups, itineraries as v2_itineraries, posts as v2_posts, feed as v2_feed, albums as v2_albums, dashboard as v2_dashboard
+from app.api.v2 import groups as v2_groups, itineraries as v2_itineraries, posts as v2_posts, feed as v2_feed, albums as v2_albums, dashboard as v2_dashboard, media as v2_media
 
 # Import all models so Base.metadata.create_all discovers them
 import app.models  # noqa: F401
@@ -196,6 +198,16 @@ app.include_router(
     prefix="/api/v2/dashboard",
     tags=["Dashboard V2"]
 )
+app.include_router(
+    v2_media.router,
+    prefix="/api/v2/media",
+    tags=["Media"]
+)
+
+# Serve uploaded files
+UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "..", "uploads")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 
 # Error handler for general exceptions

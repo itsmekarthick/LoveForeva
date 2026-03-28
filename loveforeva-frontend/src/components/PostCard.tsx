@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import type { Post } from '../redux/slices/feedSlice';
 import LikeButton from './LikeButton';
+import { getImageUrl } from '../services/imageUpload';
 
 interface PostCardProps {
   post: Post;
@@ -30,7 +31,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onLike }) => {
       <div className="flex items-center gap-3 p-3">
         <div className="w-9 h-9 rounded-full bg-gradient-to-br from-pink-300 to-purple-400 flex items-center justify-center text-white text-sm font-bold overflow-hidden">
           {post.author.avatar_url ? (
-            <img src={post.author.avatar_url} alt="" className="w-full h-full object-cover" />
+            <img src={getImageUrl(post.author.avatar_url)} alt="" className="w-full h-full object-cover" />
           ) : (
             post.author.first_name.charAt(0)
           )}
@@ -49,7 +50,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onLike }) => {
         <Link to={`/post/${post.id}`}>
           <div className="relative aspect-square bg-gray-100">
             <img
-              src={post.media[0].thumbnail_url || post.media[0].url}
+              src={getImageUrl(post.media[0].thumbnail_url || post.media[0].url)}
               alt={post.caption || ''}
               className="w-full h-full object-cover"
               loading="lazy"

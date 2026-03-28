@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import type { AppDispatch } from '../redux/store';
 import { createPost } from '../redux/slices/feedSlice';
 import ImageUpload from '../components/ImageUpload';
+import { uploadImages } from '../services/imageUpload';
 
 const CreatePostPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -11,20 +12,25 @@ const CreatePostPage: React.FC = () => {
   const [caption, setCaption] = useState('');
   const [location, setLocation] = useState('');
   const [visibility, setVisibility] = useState('public');
-  const [mediaUrls, setMediaUrls] = useState<string[]>([]);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const handleUpload = (files: File[]) => {
-    // In production, upload to Supabase Storage and get URLs
-    // For now, create object URLs as placeholders
-    const urls = files.map((f) => URL.createObjectURL(f));
-    setMediaUrls(urls);
+    setSelectedFiles(files);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setError('');
     try {
+      // Upload images to backend first
+      let mediaUrls: string[] = [];
+      if (selectedFiles.length > 0) {
+        mediaUrls = await uploadImages(selectedFiles);
+      }
+
       await dispatch(
         createPost({
           caption: caption || undefined,
@@ -34,8 +40,8 @@ const CreatePostPage: React.FC = () => {
         })
       ).unwrap();
       navigate('/');
-    } catch {
-      // Error handled by Redux
+    } catch (err: any) {
+      setError(typeof err === 'string' ? err : 'Failed to create post');
     }
     setSubmitting(false);
   };
@@ -82,12 +88,14 @@ const CreatePostPage: React.FC = () => {
           </select>
         </div>
 
+        {error && <p className="text-sm text-red-500">{error}</p>}
+
         <button
           type="submit"
           disabled={submitting}
           className="w-full py-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white font-semibold rounded-xl hover:shadow-lg transition-all disabled:opacity-50"
         >
-          {submitting ? 'Posting...' : 'Share Post'}
+          {submitting ? 'Uploading & Posting...' : 'Share Post'}
         </button>
       </form>
     </div>
