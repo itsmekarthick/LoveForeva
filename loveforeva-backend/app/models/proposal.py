@@ -12,7 +12,8 @@ class Proposal(Base):
     __tablename__ = "proposals"
 
     id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
-    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
+    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=True, index=True)
+    group_id = Column(UUIDType, ForeignKey("groups.id", ondelete="CASCADE"), nullable=True, index=True)
     planner_user_id = Column(UUIDType, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     recipient_user_id = Column(UUIDType, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 

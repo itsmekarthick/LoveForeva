@@ -13,7 +13,8 @@ class Milestone(Base):
     __tablename__ = "milestones"
 
     id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
-    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
+    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=True, index=True)
+    group_id = Column(UUIDType, ForeignKey("groups.id", ondelete="CASCADE"), nullable=True, index=True)
     created_by_user_id = Column(UUIDType, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Milestone details

@@ -13,6 +13,10 @@ from app.config import settings
 from app.core.database import init_db, close_db, engine, Base
 from app.core.redis import init_redis, close_redis
 from app.api.v1 import auth, users, couples, timeline, dates, gifts, reminders, proposals, dashboard
+from app.api.v2 import groups as v2_groups, itineraries as v2_itineraries, posts as v2_posts, feed as v2_feed, albums as v2_albums, dashboard as v2_dashboard
+
+# Import all models so Base.metadata.create_all discovers them
+import app.models  # noqa: F401
 
 logger = logging.getLogger(__name__)
 
@@ -159,6 +163,38 @@ app.include_router(
     dashboard.router,
     prefix="/api/v1/dashboard",
     tags=["Dashboard"]
+)
+
+# V2 API routes (group-based)
+app.include_router(
+    v2_groups.router,
+    prefix="/api/v2/groups",
+    tags=["Groups"]
+)
+app.include_router(
+    v2_itineraries.router,
+    prefix="/api/v2/groups",
+    tags=["Itineraries"]
+)
+app.include_router(
+    v2_albums.router,
+    prefix="/api/v2/groups",
+    tags=["Albums"]
+)
+app.include_router(
+    v2_posts.router,
+    prefix="/api/v2/posts",
+    tags=["Posts"]
+)
+app.include_router(
+    v2_feed.router,
+    prefix="/api/v2/feed",
+    tags=["Feed"]
+)
+app.include_router(
+    v2_dashboard.router,
+    prefix="/api/v2/dashboard",
+    tags=["Dashboard V2"]
 )
 
 

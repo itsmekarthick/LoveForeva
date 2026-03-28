@@ -16,43 +16,62 @@ class GiftService:
 
     async def generate_gift_recommendations(
         self,
-        couple_id: str,
         db: AsyncSession,
         occasion: str,
         budget_min: float = 30,
         budget_max: float = 200,
         recipient_id: Optional[str] = None,
+        couple_id: Optional[str] = None,
+        group_id: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """Generate AI gift recommendations"""
+        """Generate AI gift recommendations for a couple or group"""
 
         try:
-            # Get couple
-            result = await db.execute(select(Couple).where(Couple.id == couple_id))
-            couple = result.scalar_one_or_none()
+            recipient_interests = []
+            recipient_hobbies = []
+            previous_gifts = []
 
-            if not couple:
-                raise ValueError("Couple not found")
+            # Try group-based lookup first, fall back to couple
+            if group_id:
+                from app.models.group import GroupMember
+                member_result = await db.execute(
+                    select(GroupMember).where(
+                        GroupMember.group_id == group_id,
+                        GroupMember.user_id == recipient_id,
+                        GroupMember.status == "active",
+                    )
+                )
+                member = member_result.scalar_one_or_none()
+                if member and member.member_profile:
+                    recipient_interests = member.member_profile.get("interests", [])
+                    recipient_hobbies = member.member_profile.get("hobbies", [])
 
-            # Get recipient profile
-            if recipient_id == couple.user2_id:
-                profile = couple.user2_profile or {}
-            else:
-                profile = couple.user1_profile or {}
+                prev_gifts_result = await db.execute(
+                    select(Gift)
+                    .where(Gift.group_id == group_id, Gift.recipient_user_id == recipient_id)
+                    .order_by(Gift.occasion_date.desc())
+                    .limit(10)
+                )
+                previous_gifts = [g.gift_name for g in prev_gifts_result.scalars().all()]
+            elif couple_id:
+                result = await db.execute(select(Couple).where(Couple.id == couple_id))
+                couple = result.scalar_one_or_none()
+                if couple:
+                    if recipient_id == couple.user2_id:
+                        profile = couple.user2_profile or {}
+                    else:
+                        profile = couple.user1_profile or {}
+                    recipient_interests = profile.get("interests", [])
+                    recipient_hobbies = profile.get("hobbies", [])
 
-            recipient_interests = profile.get("interests", [])
-            recipient_hobbies = profile.get("hobbies", [])
+                prev_gifts_result = await db.execute(
+                    select(Gift)
+                    .where(Gift.couple_id == couple_id, Gift.recipient_user_id == recipient_id)
+                    .order_by(Gift.occasion_date.desc())
+                    .limit(10)
+                )
+                previous_gifts = [g.gift_name for g in prev_gifts_result.scalars().all()]
 
-            # Get previous gifts to recipient
-            prev_gifts_result = await db.execute(
-                select(Gift)
-                .where(Gift.couple_id == couple_id)
-                .where(Gift.recipient_user_id == recipient_id)
-                .order_by(Gift.occasion_date.desc())
-                .limit(10)
-            )
-            previous_gifts = [g.gift_name for g in prev_gifts_result.scalars().all()]
-
-            # Generate using AI
             recommendations = ai_service.generate_gift_recommendations(
                 occasion=occasion,
                 budget_min=budget_min,
@@ -62,10 +81,9 @@ class GiftService:
                 previous_gifts=previous_gifts,
             )
 
-            # Enhance with search/affiliate links if available
             enhanced_suggestions = await self._enhance_recommendations(recommendations)
 
-            logger.info(f"Generated gift recommendations for couple {couple_id}")
+            logger.info(f"Generated gift recommendations for group={group_id} couple={couple_id}")
             return {
                 "success": True,
                 "occasion": occasion,
@@ -80,10 +98,11 @@ class GiftService:
     async def create_gift(
         self,
         db: AsyncSession,
-        couple_id: str,
         gifter_user_id: str,
         recipient_user_id: str,
         gift_name: str,
+        couple_id: Optional[str] = None,
+        group_id: Optional[str] = None,
         description: Optional[str] = None,
         category: str = "general",
         occasion: str = "other",
@@ -96,6 +115,7 @@ class GiftService:
 
         gift = Gift(
             couple_id=couple_id,
+            group_id=group_id,
             gifter_user_id=gifter_user_id,
             recipient_user_id=recipient_user_id,
             gift_name=gift_name,
@@ -118,13 +138,17 @@ class GiftService:
     async def get_couple_gifts(
         self,
         db: AsyncSession,
-        couple_id: str,
+        couple_id: Optional[str] = None,
+        group_id: Optional[str] = None,
         status: Optional[str] = None,
         limit: int = 50,
     ) -> List[Gift]:
-        """Get gifts for a couple"""
+        """Get gifts for a couple or group"""
 
-        query = select(Gift).where(Gift.couple_id == couple_id)
+        if group_id:
+            query = select(Gift).where(Gift.group_id == group_id)
+        else:
+            query = select(Gift).where(Gift.couple_id == couple_id)
 
         if status:
             query = query.where(Gift.status == status)
@@ -178,13 +202,15 @@ class GiftService:
     async def get_gift_stats(
         self,
         db: AsyncSession,
-        couple_id: str,
+        couple_id: Optional[str] = None,
+        group_id: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """Get gift statistics for a couple"""
+        """Get gift statistics for a couple or group"""
 
-        result = await db.execute(
-            select(Gift).where(Gift.couple_id == couple_id)
-        )
+        if group_id:
+            result = await db.execute(select(Gift).where(Gift.group_id == group_id))
+        else:
+            result = await db.execute(select(Gift).where(Gift.couple_id == couple_id))
         all_gifts = result.scalars().all()
 
         delivered = [g for g in all_gifts if g.status == "delivered"]

@@ -20,9 +20,10 @@ class ReminderService:
     async def create_reminder(
         self,
         db: AsyncSession,
-        couple_id: str,
         user_id: str,
         title: str,
+        couple_id: Optional[str] = None,
+        group_id: Optional[str] = None,
         description: Optional[str] = None,
         reminder_type: str = "custom",
         event_date: Optional[datetime] = None,
@@ -39,6 +40,7 @@ class ReminderService:
 
         reminder = Reminder(
             couple_id=couple_id,
+            group_id=group_id,
             user_id=user_id,
             title=title,
             description=description,

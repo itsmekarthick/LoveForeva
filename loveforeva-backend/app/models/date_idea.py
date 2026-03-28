@@ -12,7 +12,8 @@ class DateIdea(Base):
     __tablename__ = "date_ideas"
 
     id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
-    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
+    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=True, index=True)
+    group_id = Column(UUIDType, ForeignKey("groups.id", ondelete="CASCADE"), nullable=True, index=True)
     created_by_user_id = Column(UUIDType, nullable=True)
 
     # Date details
@@ -83,7 +84,8 @@ class DateExecution(Base):
     __tablename__ = "date_executions"
 
     id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
-    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
+    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=True, index=True)
+    group_id = Column(UUIDType, ForeignKey("groups.id", ondelete="CASCADE"), nullable=True, index=True)
     date_idea_id = Column(UUIDType, ForeignKey("date_ideas.id", ondelete="SET NULL"), nullable=True)
 
     # Execution details

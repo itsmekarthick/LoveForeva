@@ -19,6 +19,8 @@ class User(Base):
     phone = Column(String(20), nullable=True)
     avatar_url = Column(String(500), nullable=True)
     bio = Column(Text, nullable=True)
+    username = Column(String(50), unique=True, nullable=True, index=True)
+    is_public_profile = Column(Boolean, default=False, nullable=False)
 
     # Account settings
     is_active = Column(Boolean, default=True)

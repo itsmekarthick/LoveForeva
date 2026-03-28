@@ -154,9 +154,9 @@ class AIService:
     ) -> Dict[str, Any]:
         """Generate structured JSON response from Claude"""
 
-        system_prompt = """You are a helpful AI assistant for the LoveForeva relationship app.
+        system_prompt = """You are a helpful AI assistant for the LoveForeva social planning platform.
 
-Your task is to generate helpful, creative, and personalized suggestions for couples.
+Your task is to generate helpful, creative, and personalized suggestions for groups — whether couples, friend groups, families, or travel parties.
 
 Always respond with VALID JSON that matches the requested schema exactly.
 Do not include any text outside the JSON.

@@ -6,6 +6,10 @@ import dateIdeasReducer from './slices/dateIdeasSlice';
 import giftsReducer from './slices/giftsSlice';
 import proposalReducer from './slices/proposalSlice';
 import dashboardReducer from './slices/dashboardSlice';
+import groupsReducer from './slices/groupsSlice';
+import feedReducer from './slices/feedSlice';
+import galleryReducer from './slices/gallerySlice';
+import itineraryReducer from './slices/itinerarySlice';
 
 const store = configureStore({
   reducer: {
@@ -16,6 +20,10 @@ const store = configureStore({
     gifts: giftsReducer,
     proposal: proposalReducer,
     dashboard: dashboardReducer,
+    groups: groupsReducer,
+    feed: feedReducer,
+    gallery: galleryReducer,
+    itinerary: itineraryReducer,
   },
 });
 

@@ -28,8 +28,8 @@ async def init_redis():
         await redis_client.ping()
         logger.info("Redis connection established")
     except Exception as e:
-        logger.error(f"Failed to connect to Redis: {e}")
-        raise
+        logger.warning(f"Redis not available, running without cache: {e}")
+        redis_client = None
 
 
 async def close_redis():
@@ -45,10 +45,8 @@ async def close_redis():
         logger.info("Redis connection closed")
 
 
-async def get_redis() -> redis.Redis:
+async def get_redis() -> redis.Redis | None:
     """Get Redis client instance"""
-    if not redis_client:
-        await init_redis()
     return redis_client
 
 
@@ -56,6 +54,8 @@ async def set_cache(key: str, value: str, ttl: int = 3600) -> bool:
     """Set cache value with TTL"""
     try:
         client = await get_redis()
+        if not client:
+            return False
         await client.setex(key, ttl, value)
         return True
     except Exception as e:
@@ -67,6 +67,8 @@ async def get_cache(key: str) -> str | None:
     """Get cache value"""
     try:
         client = await get_redis()
+        if not client:
+            return None
         value = await client.get(key)
         return value
     except Exception as e:
@@ -78,6 +80,8 @@ async def delete_cache(key: str) -> bool:
     """Delete cache key"""
     try:
         client = await get_redis()
+        if not client:
+            return False
         await client.delete(key)
         return True
     except Exception as e:

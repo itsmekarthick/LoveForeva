@@ -30,7 +30,8 @@ class Reminder(Base):
 
     id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
     user_id = Column(UUIDType, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=False, index=True)
+    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=True, index=True)
+    group_id = Column(UUIDType, ForeignKey("groups.id", ondelete="CASCADE"), nullable=True, index=True)
 
     # Reminder details
     title = Column(String(255), nullable=False)
@@ -135,7 +136,8 @@ class ReminderSuggestion(Base):
 
     id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
     user_id = Column(UUIDType, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=False)
+    couple_id = Column(UUIDType, ForeignKey("couples.id", ondelete="CASCADE"), nullable=True)
+    group_id = Column(UUIDType, ForeignKey("groups.id", ondelete="CASCADE"), nullable=True)
 
     # Suggestion details
     suggested_title = Column(String(255), nullable=False)
