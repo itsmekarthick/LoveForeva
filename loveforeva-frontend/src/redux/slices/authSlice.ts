@@ -1,15 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../services/api';
-
-interface User {
-  id: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  profile_picture?: string;
-  relationship_start_date?: string;
-  partner_name?: string;
-}
+import { setUser } from './userSlice';
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -27,13 +18,11 @@ const initialState: AuthState = {
 
 export const signIn = createAsyncThunk(
   'auth/signIn',
-  async (credentials: { email: string; password: string }, { rejectWithValue }) => {
+  async (credentials: { email: string; password: string }, { dispatch, rejectWithValue }) => {
     try {
       const response = await api.post('/auth/signin', credentials);
-      return {
-        token: response.data.access_token,
-        user: response.data.user,
-      };
+      if (response.data.user) dispatch(setUser(response.data.user));
+      return { token: response.data.access_token };
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.detail || 'Login failed');
     }
@@ -44,14 +33,12 @@ export const signUp = createAsyncThunk(
   'auth/signUp',
   async (
     data: { email: string; password: string; password_confirm: string; first_name: string; last_name: string },
-    { rejectWithValue }
+    { dispatch, rejectWithValue }
   ) => {
     try {
       const response = await api.post('/auth/signup', data);
-      return {
-        token: response.data.access_token,
-        user: response.data.user,
-      };
+      if (response.data.user) dispatch(setUser(response.data.user));
+      return { token: response.data.access_token };
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.detail || 'Signup failed');
     }

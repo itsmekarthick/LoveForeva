@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { AppDispatch, RootState } from './redux/store';
+import { fetchMe } from './redux/slices/userSlice';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import LoginPage from './pages/auth/LoginPage';
@@ -32,9 +33,8 @@ function App() {
   const { isAuthenticated, loading } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
-    const token = localStorage.getItem('accessToken');
-    if (token && !isAuthenticated) {
-      // Validate token and set auth state
+    if (isAuthenticated) {
+      dispatch(fetchMe());
     }
   }, [dispatch, isAuthenticated]);
 

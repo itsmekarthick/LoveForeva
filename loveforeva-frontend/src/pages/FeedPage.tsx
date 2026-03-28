@@ -2,13 +2,14 @@ import React, { useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import type { AppDispatch, RootState } from '../redux/store';
-import { fetchPublicFeed, toggleLike, clearFeed } from '../redux/slices/feedSlice';
+import { fetchPublicFeed, toggleLike, deletePost, clearFeed } from '../redux/slices/feedSlice';
 import PostCard from '../components/PostCard';
 import InfiniteScroll from '../components/InfiniteScroll';
 
 const FeedPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { posts, nextCursor, hasMore, loading } = useSelector((state: RootState) => state.feed);
+  const currentUserId = useSelector((state: RootState) => state.user.user?.id);
 
   useEffect(() => {
     dispatch(clearFeed());
@@ -23,6 +24,10 @@ const FeedPage: React.FC = () => {
 
   const handleLike = (postId: string) => {
     dispatch(toggleLike(postId));
+  };
+
+  const handleDelete = (postId: string) => {
+    dispatch(deletePost(postId));
   };
 
   return (
@@ -42,7 +47,7 @@ const FeedPage: React.FC = () => {
       <InfiniteScroll hasMore={hasMore} loading={loading} onLoadMore={loadMore}>
         <div className="space-y-4">
           {posts.map((post) => (
-            <PostCard key={post.id} post={post} onLike={handleLike} />
+            <PostCard key={post.id} post={post} currentUserId={currentUserId} onLike={handleLike} onDelete={handleDelete} />
           ))}
         </div>
       </InfiniteScroll>

@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../redux/store';
-import { fetchPost, toggleLike, fetchComments, addComment, clearCurrentPost } from '../redux/slices/feedSlice';
+import { fetchPost, toggleLike, fetchComments, addComment, deletePost, clearCurrentPost } from '../redux/slices/feedSlice';
 import LikeButton from '../components/LikeButton';
 import CommentSection from '../components/CommentSection';
 import { getImageUrl } from '../services/imageUpload';
@@ -10,7 +10,15 @@ import { getImageUrl } from '../services/imageUpload';
 const PostDetailPage: React.FC = () => {
   const { postId } = useParams<{ postId: string }>();
   const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
   const { currentPost, comments, commentsLoading } = useSelector((state: RootState) => state.feed);
+  const currentUserId = useSelector((state: RootState) => state.user.user?.id);
+
+  const handleDelete = async () => {
+    if (!postId || !window.confirm('Delete this post?')) return;
+    await dispatch(deletePost(postId));
+    navigate('/');
+  };
 
   useEffect(() => {
     if (postId) {
@@ -39,17 +47,31 @@ const PostDetailPage: React.FC = () => {
             currentPost.author.first_name.charAt(0)
           )}
         </div>
-        <div>
+        <div className="flex-1">
           <p className="font-semibold text-gray-900">{currentPost.author.first_name} {currentPost.author.last_name}</p>
           {currentPost.location && <p className="text-xs text-gray-500">{currentPost.location}</p>}
         </div>
+        {currentUserId && currentPost.author.id === currentUserId && (
+          <button
+            onClick={handleDelete}
+            className="text-sm text-red-500 hover:text-red-600 font-medium px-3 py-1 rounded-lg hover:bg-red-50 transition-colors"
+          >
+            Delete
+          </button>
+        )}
       </div>
 
       {/* Media */}
       {currentPost.media && currentPost.media.length > 0 && (
         <div className="rounded-xl overflow-hidden mb-4">
           {currentPost.media.map((m, i) => (
-            <img key={i} src={getImageUrl(m.url)} alt="" className="w-full" />
+            <img
+              key={i}
+              src={getImageUrl(m.url)}
+              alt=""
+              className="w-full"
+              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+            />
           ))}
         </div>
       )}

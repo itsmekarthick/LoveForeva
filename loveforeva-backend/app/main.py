@@ -5,10 +5,8 @@ Main entry point for the backend API
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 from fastapi.openapi.utils import get_openapi
 import logging
-import os
 from contextlib import asynccontextmanager
 
 from app.config import settings
@@ -203,12 +201,6 @@ app.include_router(
     prefix="/api/v2/media",
     tags=["Media"]
 )
-
-# Serve uploaded files
-UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "..", "uploads")
-os.makedirs(UPLOAD_DIR, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
-
 
 # Error handler for general exceptions
 @app.exception_handler(Exception)

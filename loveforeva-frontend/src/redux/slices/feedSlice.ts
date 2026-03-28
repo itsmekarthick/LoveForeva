@@ -98,6 +98,15 @@ export const createPost = createAsyncThunk(
   }
 );
 
+export const deletePost = createAsyncThunk('feed/deletePost', async (postId: string, { rejectWithValue }) => {
+  try {
+    await apiv2.delete(`/posts/${postId}`);
+    return postId;
+  } catch (error: any) {
+    return rejectWithValue(error.response?.data?.detail || 'Failed to delete post');
+  }
+});
+
 export const fetchPost = createAsyncThunk('feed/fetchPost', async (postId: string, { rejectWithValue }) => {
   try {
     const response = await apiv2.get(`/posts/${postId}`);
@@ -183,6 +192,11 @@ const feedSlice = createSlice({
       })
       // Create post — don't add to feed (incomplete data from API), feed will reload on navigate
       .addCase(createPost.fulfilled, () => {})
+      // Delete post
+      .addCase(deletePost.fulfilled, (state, action) => {
+        state.posts = state.posts.filter((p) => p.id !== action.payload);
+        if (state.currentPost?.id === action.payload) state.currentPost = null;
+      })
       // Fetch single post
       .addCase(fetchPost.fulfilled, (state, action) => { state.currentPost = action.payload; })
       // Like toggle

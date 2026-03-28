@@ -1,8 +1,8 @@
 import apiv2 from './apiv2';
 
 /**
- * Upload a single image file to the backend.
- * Returns the URL path (e.g. /uploads/abc123.jpg)
+ * Upload a single image file via backend to Supabase Storage.
+ * Returns the full public URL.
  */
 export async function uploadImage(file: File): Promise<string> {
   const formData = new FormData();
@@ -16,7 +16,7 @@ export async function uploadImage(file: File): Promise<string> {
 }
 
 /**
- * Upload multiple image files. Returns array of URL paths.
+ * Upload multiple image files. Returns array of public URLs.
  */
 export async function uploadImages(files: File[]): Promise<string[]> {
   const results = await Promise.all(files.map(uploadImage));
@@ -24,12 +24,10 @@ export async function uploadImages(files: File[]): Promise<string[]> {
 }
 
 /**
- * Convert a relative upload path to a full URL for display.
- * e.g. /uploads/abc.jpg -> http://localhost:8000/uploads/abc.jpg
+ * Resolve an image URL for display.
+ * Supabase URLs are already full https:// URLs, so just pass through.
  */
 export function getImageUrl(path: string): string {
   if (!path) return '';
-  if (path.startsWith('http') || path.startsWith('blob:')) return path;
-  const baseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1').replace('/api/v1', '');
-  return `${baseUrl}${path}`;
+  return path;
 }

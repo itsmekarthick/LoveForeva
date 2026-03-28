@@ -1,4 +1,5 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import api from '../../services/api';
 
 interface User {
   id: string;
@@ -27,6 +28,15 @@ const initialState: UserState = {
   loading: false,
   error: null,
 };
+
+export const fetchMe = createAsyncThunk('user/fetchMe', async (_, { rejectWithValue }) => {
+  try {
+    const response = await api.get('/users/me');
+    return response.data;
+  } catch (error: any) {
+    return rejectWithValue(error.response?.data?.detail || 'Failed to fetch user');
+  }
+});
 
 const userSlice = createSlice({
   name: 'user',
@@ -59,6 +69,12 @@ const userSlice = createSlice({
     setUser: (state, action: any) => {
       state.user = action.payload;
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchMe.pending, (state) => { state.loading = true; })
+      .addCase(fetchMe.fulfilled, (state, action) => { state.user = action.payload; state.loading = false; })
+      .addCase(fetchMe.rejected, (state) => { state.loading = false; });
   },
 });
 
