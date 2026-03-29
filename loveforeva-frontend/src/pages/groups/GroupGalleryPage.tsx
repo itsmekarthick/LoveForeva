@@ -3,13 +3,21 @@ import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../redux/store';
 import { fetchGroup } from '../../redux/slices/groupsSlice';
-import { fetchAlbums, fetchAlbum, createAlbum, addPhoto, clearCurrentAlbum } from '../../redux/slices/gallerySlice';
+import {
+  fetchAlbums, fetchAlbum, createAlbum, addPhoto, clearCurrentAlbum, clearAlbums,
+  fetchPersonalAlbums, fetchPersonalAlbum, createPersonalAlbum, addPersonalPhoto,
+} from '../../redux/slices/gallerySlice';
 import Card from '../../components/Card';
 import ImageUpload from '../../components/ImageUpload';
 import { uploadImages, getImageUrl } from '../../services/imageUpload';
 
-const GroupGalleryPage: React.FC = () => {
+interface GroupGalleryPageProps {
+  personalMode?: boolean;
+}
+
+const GroupGalleryPage: React.FC<GroupGalleryPageProps> = ({ personalMode = false }) => {
   const { groupId } = useParams<{ groupId: string }>();
+  const isPersonal = personalMode || !groupId;
   const dispatch = useDispatch<AppDispatch>();
   const { currentGroup } = useSelector((state: RootState) => state.groups);
   const { albums, currentAlbum, loading } = useSelector((state: RootState) => state.gallery);
@@ -18,33 +26,47 @@ const GroupGalleryPage: React.FC = () => {
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (groupId) {
+    if (isPersonal) {
+      dispatch(fetchPersonalAlbums());
+    } else if (groupId) {
       dispatch(fetchGroup(groupId));
       dispatch(fetchAlbums(groupId));
     }
-    return () => { dispatch(clearCurrentAlbum()); };
-  }, [dispatch, groupId]);
+    return () => { dispatch(clearAlbums()); };
+  }, [dispatch, groupId, isPersonal]);
 
   useEffect(() => {
-    if (groupId && selectedAlbumId) {
-      dispatch(fetchAlbum({ groupId, albumId: selectedAlbumId }));
+    if (selectedAlbumId) {
+      if (isPersonal) {
+        dispatch(fetchPersonalAlbum(selectedAlbumId));
+      } else if (groupId) {
+        dispatch(fetchAlbum({ groupId, albumId: selectedAlbumId }));
+      }
     }
-  }, [dispatch, groupId, selectedAlbumId]);
+  }, [dispatch, groupId, selectedAlbumId, isPersonal]);
 
   const handleCreateAlbum = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!groupId || !albumTitle.trim()) return;
-    await dispatch(createAlbum({ groupId, data: { title: albumTitle.trim() } }));
+    if (!albumTitle.trim()) return;
+    if (isPersonal) {
+      await dispatch(createPersonalAlbum({ title: albumTitle.trim() }));
+    } else if (groupId) {
+      await dispatch(createAlbum({ groupId, data: { title: albumTitle.trim() } }));
+    }
     setShowCreateAlbum(false);
     setAlbumTitle('');
   };
 
   const handleUploadPhotos = async (files: File[]) => {
-    if (!groupId || !selectedAlbumId) return;
+    if (!selectedAlbumId) return;
     try {
       const urls = await uploadImages(files);
       for (const url of urls) {
-        await dispatch(addPhoto({ groupId, albumId: selectedAlbumId, data: { image_url: url } }));
+        if (isPersonal) {
+          await dispatch(addPersonalPhoto({ albumId: selectedAlbumId, data: { image_url: url } }));
+        } else if (groupId) {
+          await dispatch(addPhoto({ groupId, albumId: selectedAlbumId, data: { image_url: url } }));
+        }
       }
     } catch (err) {
       console.error('Failed to upload photos:', err);
@@ -55,7 +77,7 @@ const GroupGalleryPage: React.FC = () => {
     <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">
-          {currentGroup?.name ? `${currentGroup.name} - Gallery` : 'Gallery'}
+          {isPersonal ? 'My Gallery' : currentGroup?.name ? `${currentGroup.name} - Gallery` : 'Gallery'}
         </h1>
         <button
           onClick={() => setShowCreateAlbum(true)}

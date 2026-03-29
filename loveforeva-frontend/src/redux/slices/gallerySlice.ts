@@ -82,6 +82,33 @@ export const addPhoto = createAsyncThunk(
   }
 );
 
+// Personal (solo) thunks
+export const fetchPersonalAlbums = createAsyncThunk('gallery/fetchPersonalAlbums', async (_, { rejectWithValue }) => {
+  try { return (await apiv2.get('/personal/albums')).data; }
+  catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+});
+
+export const fetchPersonalAlbum = createAsyncThunk('gallery/fetchPersonalAlbum', async (albumId: string, { rejectWithValue }) => {
+  try { return (await apiv2.get(`/personal/albums/${albumId}`)).data; }
+  catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+});
+
+export const createPersonalAlbum = createAsyncThunk(
+  'gallery/createPersonalAlbum',
+  async (data: { title: string; description?: string }, { rejectWithValue }) => {
+    try { return (await apiv2.post('/personal/albums', data)).data; }
+    catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+  }
+);
+
+export const addPersonalPhoto = createAsyncThunk(
+  'gallery/addPersonalPhoto',
+  async ({ albumId, data }: { albumId: string; data: { image_url: string } }, { rejectWithValue }) => {
+    try { return (await apiv2.post(`/personal/albums/${albumId}/photos`, data)).data; }
+    catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+  }
+);
+
 export const deletePhoto = createAsyncThunk(
   'gallery/deletePhoto',
   async ({ groupId, albumId, photoId }: { groupId: string; albumId: string; photoId: string }, { rejectWithValue }) => {
@@ -99,6 +126,7 @@ const gallerySlice = createSlice({
   initialState,
   reducers: {
     clearCurrentAlbum: (state) => { state.currentAlbum = null; },
+    clearAlbums: (state) => { state.albums = []; state.currentAlbum = null; },
     clearError: (state) => { state.error = null; },
   },
   extraReducers: (builder) => {
@@ -121,9 +149,23 @@ const gallerySlice = createSlice({
           state.currentAlbum.photos = state.currentAlbum.photos.filter((p) => p.id !== action.payload);
           state.currentAlbum.photo_count = Math.max(0, state.currentAlbum.photo_count - 1);
         }
+      })
+      // Personal thunks — same state shape
+      .addCase(fetchPersonalAlbums.pending, (state) => { state.loading = true; state.error = null; })
+      .addCase(fetchPersonalAlbums.fulfilled, (state, action) => { state.albums = action.payload; state.loading = false; })
+      .addCase(fetchPersonalAlbums.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
+      .addCase(fetchPersonalAlbum.pending, (state) => { state.loading = true; })
+      .addCase(fetchPersonalAlbum.fulfilled, (state, action) => { state.currentAlbum = action.payload; state.loading = false; })
+      .addCase(fetchPersonalAlbum.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
+      .addCase(createPersonalAlbum.fulfilled, (state, action) => { state.albums.unshift(action.payload); })
+      .addCase(addPersonalPhoto.fulfilled, (state, action) => {
+        if (state.currentAlbum) {
+          state.currentAlbum.photos.unshift(action.payload);
+          state.currentAlbum.photo_count += 1;
+        }
       });
   },
 });
 
-export const { clearCurrentAlbum, clearError } = gallerySlice.actions;
+export const { clearCurrentAlbum, clearAlbums, clearError } = gallerySlice.actions;
 export default gallerySlice.reducer;

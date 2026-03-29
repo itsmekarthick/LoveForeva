@@ -14,17 +14,21 @@ import ProfilePage from './pages/ProfilePage';
 import CreatePostPage from './pages/CreatePostPage';
 import PostDetailPage from './pages/PostDetailPage';
 
+// Personal feature pages
+import GiftsPage from './pages/GiftsPage';
+import TimelinePage from './pages/TimelinePage';
+import ItineraryPlannerPage from './pages/groups/ItineraryPlannerPage';
+import GroupGalleryPage from './pages/groups/GroupGalleryPage';
+
 // Group pages
 import GroupsListPage from './pages/groups/GroupsListPage';
 import CreateGroupPage from './pages/groups/CreateGroupPage';
 import GroupDetailPage from './pages/groups/GroupDetailPage';
 import GroupTimelinePage from './pages/groups/GroupTimelinePage';
 import GroupActivitiesPage from './pages/groups/GroupActivitiesPage';
-import GroupGalleryPage from './pages/groups/GroupGalleryPage';
 import GroupGiftsPage from './pages/groups/GroupGiftsPage';
 import GroupProposalPage from './pages/groups/GroupProposalPage';
 import GroupSettingsPage from './pages/groups/GroupSettingsPage';
-import ItineraryPlannerPage from './pages/groups/ItineraryPlannerPage';
 
 import './App.css';
 
@@ -60,6 +64,12 @@ function App() {
               {/* Posts */}
               <Route path="/post/create" element={<CreatePostPage />} />
               <Route path="/post/:postId" element={<PostDetailPage />} />
+
+              {/* Personal features (solo — no group required) */}
+              <Route path="/itinerary" element={<ItineraryPlannerPage personalMode />} />
+              <Route path="/gallery" element={<GroupGalleryPage personalMode />} />
+              <Route path="/gifts" element={<GiftsPage />} />
+              <Route path="/timeline" element={<TimelinePage />} />
 
               {/* Groups */}
               <Route path="/groups" element={<GroupsListPage />} />

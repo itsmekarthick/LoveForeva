@@ -3,11 +3,19 @@ import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../redux/store';
 import { fetchGroup } from '../../redux/slices/groupsSlice';
-import { fetchItineraries, fetchItinerary, generateItinerary, createItinerary, clearCurrentItinerary } from '../../redux/slices/itinerarySlice';
+import {
+  fetchItineraries, fetchItinerary, generateItinerary, createItinerary, clearCurrentItinerary, clearItineraries,
+  fetchPersonalItineraries, createPersonalItinerary, generatePersonalItinerary,
+} from '../../redux/slices/itinerarySlice';
 import Card from '../../components/Card';
 
-const ItineraryPlannerPage: React.FC = () => {
+interface ItineraryPlannerPageProps {
+  personalMode?: boolean;
+}
+
+const ItineraryPlannerPage: React.FC<ItineraryPlannerPageProps> = ({ personalMode = false }) => {
   const { groupId } = useParams<{ groupId: string }>();
+  const isPersonal = personalMode || !groupId;
   const dispatch = useDispatch<AppDispatch>();
   const { currentGroup } = useSelector((state: RootState) => state.groups);
   const { itineraries, currentItinerary, generatedIdeas, loading, generating } = useSelector((state: RootState) => state.itinerary);
@@ -19,62 +27,68 @@ const ItineraryPlannerPage: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (groupId) {
+    if (isPersonal) {
+      dispatch(fetchPersonalItineraries());
+    } else if (groupId) {
       dispatch(fetchGroup(groupId));
       dispatch(fetchItineraries(groupId));
     }
-    return () => { dispatch(clearCurrentItinerary()); };
-  }, [dispatch, groupId]);
+    return () => { dispatch(clearItineraries()); };
+  }, [dispatch, groupId, isPersonal]);
 
   useEffect(() => {
-    if (groupId && selectedId) {
+    if (selectedId && groupId && !isPersonal) {
       dispatch(fetchItinerary({ groupId, itineraryId: selectedId }));
     }
-  }, [dispatch, groupId, selectedId]);
+    // Personal itineraries don't have a separate detail fetch — the list data is sufficient
+  }, [dispatch, groupId, selectedId, isPersonal]);
 
   const handleGenerate = () => {
-    if (!groupId) return;
-    dispatch(generateItinerary({
-      groupId,
-      params: {
-        budget_min: budgetMin ? Number(budgetMin) : undefined,
-        budget_max: budgetMax ? Number(budgetMax) : undefined,
-        location: location || undefined,
-        duration_days: Number(durationDays) || 1,
-      },
-    }));
+    const params = {
+      budget_min: budgetMin ? Number(budgetMin) : undefined,
+      budget_max: budgetMax ? Number(budgetMax) : undefined,
+      location: location || undefined,
+      duration_days: Number(durationDays) || 1,
+    };
+    if (isPersonal) {
+      dispatch(generatePersonalItinerary(params));
+    } else if (groupId) {
+      dispatch(generateItinerary({ groupId, params }));
+    }
   };
 
   const handleSaveIdea = async (idea: any) => {
-    if (!groupId) return;
-    const result = await dispatch(createItinerary({
-      groupId,
-      data: {
-        title: idea.title,
-        description: idea.description,
-        category: idea.category || 'custom',
-        itinerary_type: (idea.days?.length || 1) > 1 ? 'multi_day' : 'single_day',
-        estimated_cost: idea.estimatedCost,
-        location,
-        tags: idea.tags || [],
-        what_to_bring: idea.whatToBring || [],
-        tips: idea.tips,
-        days: (idea.days || []).map((d: any) => ({
-          day_number: d.dayNumber,
-          title: d.title,
-          activities: (d.activities || []).map((a: any) => ({
-            step_number: a.stepNumber,
-            time: a.time,
-            activity: a.activity,
-            description: a.description,
-            location: a.location,
-            estimated_cost: a.estimatedCost,
-            duration_minutes: a.durationMinutes,
-          })),
+    const data = {
+      title: idea.title,
+      description: idea.description,
+      category: idea.category || 'custom',
+      itinerary_type: (idea.days?.length || 1) > 1 ? 'multi_day' : 'single_day',
+      estimated_cost: idea.estimatedCost,
+      location,
+      tags: idea.tags || [],
+      what_to_bring: idea.whatToBring || [],
+      tips: idea.tips,
+      days: (idea.days || []).map((d: any) => ({
+        day_number: d.dayNumber,
+        title: d.title,
+        activities: (d.activities || []).map((a: any) => ({
+          step_number: a.stepNumber,
+          time: a.time,
+          activity: a.activity,
+          description: a.description,
+          location: a.location,
+          estimated_cost: a.estimatedCost,
+          duration_minutes: a.durationMinutes,
         })),
-      },
-    })).unwrap();
-    setSelectedId(result.id);
+      })),
+    };
+    let result;
+    if (isPersonal) {
+      result = await dispatch(createPersonalItinerary(data)).unwrap();
+    } else if (groupId) {
+      result = await dispatch(createItinerary({ groupId, data })).unwrap();
+    }
+    if (result) setSelectedId(result.id);
   };
 
   // Viewing a specific itinerary
@@ -151,7 +165,7 @@ const ItineraryPlannerPage: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 py-6">
       <h1 className="text-2xl font-bold text-gray-900 mb-6">
-        {currentGroup?.name ? `${currentGroup.name} - Itinerary Planner` : 'Itinerary Planner'}
+        {isPersonal ? 'My Itinerary Planner' : currentGroup?.name ? `${currentGroup.name} - Itinerary Planner` : 'Itinerary Planner'}
       </h1>
 
       {/* AI Generator */}

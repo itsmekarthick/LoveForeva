@@ -109,6 +109,30 @@ export const generateItinerary = createAsyncThunk(
   }
 );
 
+// Personal (solo) thunks
+export const fetchPersonalItineraries = createAsyncThunk('itinerary/fetchPersonal', async (_, { rejectWithValue }) => {
+  try { return (await apiv2.get('/personal/itineraries')).data; }
+  catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+});
+
+export const createPersonalItinerary = createAsyncThunk('itinerary/createPersonal', async (data: any, { rejectWithValue }) => {
+  try { return (await apiv2.post('/personal/itineraries', data)).data; }
+  catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+});
+
+export const generatePersonalItinerary = createAsyncThunk(
+  'itinerary/generatePersonal',
+  async (params: { budget_min?: number; budget_max?: number; category?: string; location?: string; duration_days?: number }, { rejectWithValue }) => {
+    try { return (await apiv2.post('/personal/itineraries/generate', params)).data; }
+    catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+  }
+);
+
+export const deletePersonalItinerary = createAsyncThunk('itinerary/deletePersonal', async (id: string, { rejectWithValue }) => {
+  try { await apiv2.delete(`/personal/itineraries/${id}`); return id; }
+  catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+});
+
 export const deleteItinerary = createAsyncThunk(
   'itinerary/delete',
   async ({ groupId, itineraryId }: { groupId: string; itineraryId: string }, { rejectWithValue }) => {
@@ -127,6 +151,7 @@ const itinerarySlice = createSlice({
   reducers: {
     clearCurrentItinerary: (state) => { state.currentItinerary = null; },
     clearGeneratedIdeas: (state) => { state.generatedIdeas = []; },
+    clearItineraries: (state) => { state.itineraries = []; state.currentItinerary = null; state.generatedIdeas = []; },
     clearError: (state) => { state.error = null; },
   },
   extraReducers: (builder) => {
@@ -143,9 +168,20 @@ const itinerarySlice = createSlice({
       .addCase(generateItinerary.rejected, (state, action) => { state.generating = false; state.error = action.payload as string; })
       .addCase(deleteItinerary.fulfilled, (state, action) => {
         state.itineraries = state.itineraries.filter((i) => i.id !== action.payload);
+      })
+      // Personal thunks — same state shape
+      .addCase(fetchPersonalItineraries.pending, (state) => { state.loading = true; state.error = null; })
+      .addCase(fetchPersonalItineraries.fulfilled, (state, action) => { state.itineraries = action.payload; state.loading = false; })
+      .addCase(fetchPersonalItineraries.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
+      .addCase(createPersonalItinerary.fulfilled, (state, action) => { state.itineraries.unshift(action.payload); })
+      .addCase(generatePersonalItinerary.pending, (state) => { state.generating = true; state.error = null; })
+      .addCase(generatePersonalItinerary.fulfilled, (state, action) => { state.generatedIdeas = action.payload.ideas || []; state.generating = false; })
+      .addCase(generatePersonalItinerary.rejected, (state, action) => { state.generating = false; state.error = action.payload as string; })
+      .addCase(deletePersonalItinerary.fulfilled, (state, action) => {
+        state.itineraries = state.itineraries.filter((i) => i.id !== action.payload);
       });
   },
 });
 
-export const { clearCurrentItinerary, clearGeneratedIdeas, clearError } = itinerarySlice.actions;
+export const { clearCurrentItinerary, clearGeneratedIdeas, clearItineraries, clearError } = itinerarySlice.actions;
 export default itinerarySlice.reducer;

@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../services/api';
+import apiv2 from '../../services/apiv2';
 
 interface Gift {
   id: string;
@@ -88,6 +89,22 @@ export const deleteGift = createAsyncThunk(
   }
 );
 
+// Personal (solo) thunks — V2 API, no couple/group required
+export const fetchPersonalGifts = createAsyncThunk('gifts/fetchPersonal', async (_, { rejectWithValue }) => {
+  try { return (await apiv2.get('/personal/gifts')).data; }
+  catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+});
+
+export const createPersonalGift = createAsyncThunk('gifts/createPersonal', async (data: any, { rejectWithValue }) => {
+  try { return (await apiv2.post('/personal/gifts', data)).data; }
+  catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+});
+
+export const deletePersonalGift = createAsyncThunk('gifts/deletePersonal', async (id: string, { rejectWithValue }) => {
+  try { await apiv2.delete(`/personal/gifts/${id}`); return id; }
+  catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+});
+
 const giftsSlice = createSlice({
   name: 'gifts',
   initialState,
@@ -123,6 +140,14 @@ const giftsSlice = createSlice({
         }
       })
       .addCase(deleteGift.fulfilled, (state, action) => {
+        state.gifts = state.gifts.filter((g) => g.id !== action.payload);
+      })
+      // Personal thunks
+      .addCase(fetchPersonalGifts.pending, (state) => { state.loading = true; state.error = null; })
+      .addCase(fetchPersonalGifts.fulfilled, (state, action) => { state.gifts = action.payload; state.loading = false; })
+      .addCase(fetchPersonalGifts.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
+      .addCase(createPersonalGift.fulfilled, (state, action) => { state.gifts.unshift(action.payload); })
+      .addCase(deletePersonalGift.fulfilled, (state, action) => {
         state.gifts = state.gifts.filter((g) => g.id !== action.payload);
       });
   },

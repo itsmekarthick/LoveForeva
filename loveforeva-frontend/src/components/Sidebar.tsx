@@ -30,6 +30,10 @@ const Sidebar: React.FC = () => {
   const topNavItems = [
     { path: '/', label: 'Feed', icon: '🏠' },
     { path: '/explore', label: 'Explore', icon: '🔍' },
+    { path: '/itinerary', label: 'Itinerary', icon: '🗺️' },
+    { path: '/gallery', label: 'Gallery', icon: '🖼️' },
+    { path: '/gifts', label: 'Gifts', icon: '🎁' },
+    { path: '/timeline', label: 'Timeline', icon: '📸' },
     { path: '/groups', label: 'Groups', icon: '👥' },
     { path: '/profile', label: 'Profile', icon: '👤' },
   ];

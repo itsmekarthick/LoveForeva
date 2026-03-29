@@ -16,7 +16,7 @@ class ItineraryService:
     @staticmethod
     async def generate_itinerary(
         db: AsyncSession,
-        group: Any,
+        group: Any = None,
         budget_min: Optional[float] = None,
         budget_max: Optional[float] = None,
         category: Optional[str] = None,
@@ -85,27 +85,34 @@ class ItineraryService:
         duration_days: int,
         preferences: Optional[Dict[str, Any]],
     ) -> str:
-        """Build AI prompt tailored to group type."""
+        """Build AI prompt tailored to group type or solo user."""
 
-        group_type = group.group_type or "custom"
-        member_count = group.member_count or 2
+        if group is None:
+            # Solo/personal mode
+            context_line = "Plan a personal itinerary for a solo traveler."
+            group_name = None
+            group_type = None
+        else:
+            group_type = group.group_type or "custom"
+            member_count = group.member_count or 2
 
-        # Group-type-specific intro
-        type_context = {
-            "couple": f"Plan a romantic experience for a couple.",
-            "trip": f"Plan a travel itinerary for a group of {member_count} travelers.",
-            "friends": f"Plan fun group activities for {member_count} friends hanging out.",
-            "family": f"Plan a family-friendly outing for a family of {member_count}.",
-            "custom": f"Plan activities for a group of {member_count} people.",
-        }
+            type_context = {
+                "couple": "Plan a romantic experience for a couple.",
+                "trip": f"Plan a travel itinerary for a group of {member_count} travelers.",
+                "friends": f"Plan fun group activities for {member_count} friends hanging out.",
+                "family": f"Plan a family-friendly outing for a family of {member_count}.",
+                "custom": f"Plan activities for a group of {member_count} people.",
+            }
+            context_line = type_context.get(group_type, type_context["custom"])
+            group_name = group.name
 
         prompt = f"""Generate 2-3 creative, detailed itinerary suggestions.
 
-Group context: {type_context.get(group_type, type_context['custom'])}
+Context: {context_line}
 Duration: {duration_days} day(s)"""
 
-        if group.name:
-            prompt += f"\nGroup name: {group.name}"
+        if group_name:
+            prompt += f"\nGroup name: {group_name}"
 
         if budget_min is not None or budget_max is not None:
             budget_str = ""
@@ -121,15 +128,15 @@ Duration: {duration_days} day(s)"""
             prompt += f"\nLocation: {location}"
 
         # Trip-specific fields
-        if group_type == "trip":
-            if group.trip_destination:
+        if group and group_type == "trip":
+            if getattr(group, "trip_destination", None):
                 prompt += f"\nDestination: {group.trip_destination}"
-            if group.trip_start_date:
-                prompt += f"\nTrip dates: {group.trip_start_date} to {group.trip_end_date or 'open'}"
+            if getattr(group, "trip_start_date", None):
+                prompt += f"\nTrip dates: {group.trip_start_date} to {getattr(group, 'trip_end_date', 'open')}"
 
         # Couple-specific hints
-        if group_type == "couple":
-            if group.relationship_status:
+        if group and group_type == "couple":
+            if getattr(group, "relationship_status", None):
                 prompt += f"\nRelationship status: {group.relationship_status}"
 
         if preferences:

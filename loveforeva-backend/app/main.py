@@ -13,7 +13,7 @@ from app.config import settings
 from app.core.database import init_db, close_db, engine, Base
 from app.core.redis import init_redis, close_redis
 from app.api.v1 import auth, users, couples, timeline, dates, gifts, reminders, proposals, dashboard
-from app.api.v2 import groups as v2_groups, itineraries as v2_itineraries, posts as v2_posts, feed as v2_feed, albums as v2_albums, dashboard as v2_dashboard, media as v2_media
+from app.api.v2 import groups as v2_groups, itineraries as v2_itineraries, posts as v2_posts, feed as v2_feed, albums as v2_albums, dashboard as v2_dashboard, media as v2_media, personal as v2_personal
 
 # Import all models so Base.metadata.create_all discovers them
 import app.models  # noqa: F401
@@ -200,6 +200,11 @@ app.include_router(
     v2_media.router,
     prefix="/api/v2/media",
     tags=["Media"]
+)
+app.include_router(
+    v2_personal.router,
+    prefix="/api/v2/personal",
+    tags=["Personal"]
 )
 
 # Error handler for general exceptions

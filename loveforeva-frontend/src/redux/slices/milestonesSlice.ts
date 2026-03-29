@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../services/api';
+import apiv2 from '../../services/apiv2';
 
 interface Milestone {
   id: string;
@@ -84,6 +85,22 @@ export const deleteMilestone = createAsyncThunk(
   }
 );
 
+// Personal (solo) thunks — V2 API, no couple required
+export const fetchPersonalMilestones = createAsyncThunk('milestones/fetchPersonal', async (_, { rejectWithValue }) => {
+  try { return (await apiv2.get('/personal/milestones')).data; }
+  catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+});
+
+export const createPersonalMilestone = createAsyncThunk('milestones/createPersonal', async (data: any, { rejectWithValue }) => {
+  try { return (await apiv2.post('/personal/milestones', data)).data; }
+  catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+});
+
+export const deletePersonalMilestone = createAsyncThunk('milestones/deletePersonal', async (id: string, { rejectWithValue }) => {
+  try { await apiv2.delete(`/personal/milestones/${id}`); return id; }
+  catch (e: any) { return rejectWithValue(e.response?.data?.detail || 'Failed'); }
+});
+
 const milestonesSlice = createSlice({
   name: 'milestones',
   initialState,
@@ -119,6 +136,14 @@ const milestonesSlice = createSlice({
         }
       })
       .addCase(deleteMilestone.fulfilled, (state, action) => {
+        state.milestones = state.milestones.filter((m) => m.id !== action.payload);
+      })
+      // Personal thunks
+      .addCase(fetchPersonalMilestones.pending, (state) => { state.loading = true; state.error = null; })
+      .addCase(fetchPersonalMilestones.fulfilled, (state, action) => { state.milestones = action.payload; state.loading = false; })
+      .addCase(fetchPersonalMilestones.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
+      .addCase(createPersonalMilestone.fulfilled, (state, action) => { state.milestones.unshift(action.payload); })
+      .addCase(deletePersonalMilestone.fulfilled, (state, action) => {
         state.milestones = state.milestones.filter((m) => m.id !== action.payload);
       });
   },

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../redux/store';
-import { fetchGifts, deleteGift, updateGiftStatus, createGift } from '../redux/slices/giftsSlice';
+import { fetchPersonalGifts, createPersonalGift, deletePersonalGift } from '../redux/slices/giftsSlice';
 import Card from '../components/Card';
 import SectionHeader from '../components/SectionHeader';
 import Badge from '../components/Badge';
@@ -25,7 +25,6 @@ const OCCASIONS = ['birthday', 'anniversary', "valentine's day", 'christmas', 'j
 const GiftsPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { gifts, loading, error } = useSelector((state: RootState) => state.gifts);
-  const { user } = useSelector((state: RootState) => state.user);
 
   const [filter, setFilter] = useState('all');
   const [showForm, setShowForm] = useState(false);
@@ -40,19 +39,17 @@ const GiftsPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchGifts());
+    dispatch(fetchPersonalGifts());
   }, [dispatch]);
 
   const filteredGifts = filter === 'all' ? gifts : gifts.filter((g) => g.status === filter);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user?.id) return;
     setSubmitting(true);
     try {
       await dispatch(
-        createGift({
-          recipient_user_id: user.id,
+        createPersonalGift({
           gift_name: form.gift_name,
           occasion: form.occasion,
           category: form.category,
@@ -63,7 +60,6 @@ const GiftsPage: React.FC = () => {
       ).unwrap();
       setShowForm(false);
       setForm({ gift_name: '', occasion: 'birthday', category: 'general', price: '', status: 'wishlist', description: '' });
-      dispatch(fetchGifts());
     } catch (err) {
       console.error('Failed to add gift:', err);
     } finally {
@@ -73,12 +69,7 @@ const GiftsPage: React.FC = () => {
 
   const handleDelete = async (id: string) => {
     if (!window.confirm('Remove this gift?')) return;
-    dispatch(deleteGift(id));
-  };
-
-  const handleStatusChange = (id: string, newStatus: string) => {
-    dispatch(updateGiftStatus({ id, status: newStatus }));
-    dispatch(fetchGifts());
+    dispatch(deletePersonalGift(id));
   };
 
   const wishlistValue = gifts.filter((g) => g.status === 'wishlist').reduce((s, g) => s + (g.price || 0), 0);
@@ -97,8 +88,8 @@ const GiftsPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-pink-50 to-gray-50 p-8">
       <div className="max-w-6xl mx-auto">
         <SectionHeader
-          title="Gift Ideas"
-          subtitle="Track and organize gifts for your special occasions"
+          title="My Gift Ideas"
+          subtitle="Track and organize your personal gift ideas"
           action={
             <button
               onClick={() => setShowForm(!showForm)}
@@ -237,16 +228,7 @@ const GiftsPage: React.FC = () => {
                   </div>
                 )}
 
-                <div className="flex gap-2">
-                  <select
-                    value={gift.status}
-                    onChange={(e) => handleStatusChange(gift.id, e.target.value)}
-                    className="flex-1 border-2 border-gray-200 rounded-lg px-2 py-2 text-sm focus:border-pink-400 outline-none"
-                  >
-                    <option value="wishlist">Wishlist</option>
-                    <option value="purchased">Purchased</option>
-                    <option value="delivered">Delivered</option>
-                  </select>
+                <div className="flex gap-2 justify-end">
                   <button
                     onClick={() => handleDelete(gift.id)}
                     className="bg-red-100 text-red-600 hover:bg-red-200 px-3 py-2 rounded-lg font-semibold transition-colors text-sm"

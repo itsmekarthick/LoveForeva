@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../redux/store';
-import { fetchMilestones, createMilestone, deleteMilestone } from '../redux/slices/milestonesSlice';
+import { fetchPersonalMilestones, createPersonalMilestone, deletePersonalMilestone } from '../redux/slices/milestonesSlice';
 import Card from '../components/Card';
 import SectionHeader from '../components/SectionHeader';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -35,7 +35,7 @@ const TimelinePage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchMilestones());
+    dispatch(fetchPersonalMilestones());
   }, [dispatch]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -43,9 +43,9 @@ const TimelinePage: React.FC = () => {
     setSubmitting(true);
     try {
       await dispatch(
-        createMilestone({
+        createPersonalMilestone({
           ...form,
-          milestone_date: new Date(form.milestone_date).toISOString(),
+          milestone_date: form.milestone_date,
         })
       ).unwrap();
       setShowForm(false);
@@ -59,7 +59,7 @@ const TimelinePage: React.FC = () => {
 
   const handleDelete = async (id: string) => {
     if (!window.confirm('Delete this milestone?')) return;
-    dispatch(deleteMilestone(id));
+    dispatch(deletePersonalMilestone(id));
   };
 
   if (loading && milestones.length === 0) {
@@ -74,8 +74,8 @@ const TimelinePage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-pink-50 to-gray-50 p-8">
       <div className="max-w-4xl mx-auto">
         <SectionHeader
-          title="Our Timeline"
-          subtitle="A visual story of our beautiful journey together"
+          title="My Timeline"
+          subtitle="Your personal milestones and memories"
           action={
             <button
               onClick={() => setShowForm(!showForm)}

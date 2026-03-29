@@ -12,7 +12,7 @@ class Itinerary(Base):
     __tablename__ = "itineraries"
 
     id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
-    group_id = Column(UUIDType, ForeignKey("groups.id", ondelete="CASCADE"), nullable=False, index=True)
+    group_id = Column(UUIDType, ForeignKey("groups.id", ondelete="CASCADE"), nullable=True, index=True)
     created_by_user_id = Column(UUIDType, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Details
@@ -132,7 +132,7 @@ class ItineraryExecution(Base):
 
     id = Column(UUIDType, primary_key=True, default=uuid.uuid4)
     itinerary_id = Column(UUIDType, ForeignKey("itineraries.id", ondelete="SET NULL"), nullable=True)
-    group_id = Column(UUIDType, ForeignKey("groups.id", ondelete="CASCADE"), nullable=False, index=True)
+    group_id = Column(UUIDType, ForeignKey("groups.id", ondelete="CASCADE"), nullable=True, index=True)
 
     title = Column(String(255), nullable=False)
     planned_date = Column(DateTime, nullable=True)
