@@ -48,6 +48,7 @@ const Sidebar: React.FC = () => {
         { path: `/groups/${groupId}/gallery`, label: 'Gallery', icon: '🖼️' },
         { path: `/groups/${groupId}/gifts`, label: 'Gifts', icon: '🎁' },
         { path: `/groups/${groupId}/itinerary`, label: 'Itinerary', icon: '🗺️' },
+        { path: `/groups/${groupId}/expenses`, label: 'Expenses', icon: '💰' },
         ...(currentGroup?.group_type === 'couple'
           ? [{ path: `/groups/${groupId}/proposal`, label: 'Proposal', icon: '💎' }]
           : []),

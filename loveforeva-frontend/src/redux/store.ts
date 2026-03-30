@@ -11,6 +11,7 @@ import feedReducer from './slices/feedSlice';
 import galleryReducer from './slices/gallerySlice';
 import itineraryReducer from './slices/itinerarySlice';
 import friendsReducer from './slices/friendsSlice';
+import expensesReducer from './slices/expensesSlice';
 
 const store = configureStore({
   reducer: {
@@ -26,6 +27,7 @@ const store = configureStore({
     gallery: galleryReducer,
     itinerary: itineraryReducer,
     friends: friendsReducer,
+    expenses: expensesReducer,
   },
 });
 

@@ -12,6 +12,7 @@ const quickLinks = [
   { path: 'gallery', label: 'Gallery', icon: '🖼️', desc: 'Photos & albums' },
   { path: 'gifts', label: 'Gifts', icon: '🎁', desc: 'Gift ideas & tracking' },
   { path: 'itinerary', label: 'Itinerary', icon: '🗺️', desc: 'AI-powered planning' },
+  { path: 'expenses', label: 'Expenses', icon: '💰', desc: 'Split & track costs' },
 ];
 
 const GroupDetailPage: React.FC = () => {

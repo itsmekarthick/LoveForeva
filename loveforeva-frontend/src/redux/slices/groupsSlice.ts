@@ -102,7 +102,11 @@ export const deleteGroup = createAsyncThunk('groups/delete', async (groupId: str
 export const fetchMembers = createAsyncThunk('groups/fetchMembers', async (groupId: string, { rejectWithValue }) => {
   try {
     const response = await apiv2.get(`/groups/${groupId}/members`);
-    return response.data;
+    // Backend returns flat fields; map to nested user object for frontend
+    return response.data.map((m: any) => ({
+      ...m,
+      user: m.user || (m.first_name ? { first_name: m.first_name, last_name: m.last_name, email: m.email, avatar_url: m.avatar_url } : undefined),
+    }));
   } catch (error: any) {
     return rejectWithValue(error.response?.data?.detail || 'Failed to fetch members');
   }

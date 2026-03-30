@@ -11,3 +11,4 @@ from app.models.itinerary import Itinerary, ItineraryDay, ItineraryActivity, Iti
 from app.models.post import Post, PostLike, PostComment
 from app.models.album import GroupAlbum, AlbumPhoto
 from app.models.friendship import Friendship
+from app.models.expense import Expense, ExpenseShare, Settlement

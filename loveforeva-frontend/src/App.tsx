@@ -28,6 +28,7 @@ import GroupDetailPage from './pages/groups/GroupDetailPage';
 import GroupTimelinePage from './pages/groups/GroupTimelinePage';
 import GroupActivitiesPage from './pages/groups/GroupActivitiesPage';
 import GroupGiftsPage from './pages/groups/GroupGiftsPage';
+import GroupExpensesPage from './pages/groups/GroupExpensesPage';
 import GroupProposalPage from './pages/groups/GroupProposalPage';
 import GroupSettingsPage from './pages/groups/GroupSettingsPage';
 
@@ -84,6 +85,7 @@ function App() {
               <Route path="/groups/:groupId/proposal" element={<GroupProposalPage />} />
               <Route path="/groups/:groupId/settings" element={<GroupSettingsPage />} />
               <Route path="/groups/:groupId/itinerary" element={<ItineraryPlannerPage />} />
+              <Route path="/groups/:groupId/expenses" element={<GroupExpensesPage />} />
 
               {/* Profile */}
               <Route path="/profile" element={<ProfilePage />} />
