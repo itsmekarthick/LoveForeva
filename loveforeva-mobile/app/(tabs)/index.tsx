@@ -4,6 +4,7 @@ import { View, Text, Image, FlatList, TouchableOpacity, RefreshControl, StyleShe
 import { useRouter } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../src/redux/store';
+import { colors, shadow, radius, sp } from '../../src/theme';
 import { fetchPublicFeed, toggleLike, deletePost, clearFeed } from '../../src/redux/slices/feedSlice';
 import type { Post } from '../../src/redux/slices/feedSlice';
 import Avatar from '../../src/components/Avatar';
@@ -170,48 +171,48 @@ export default function FeedScreen() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#FAFAFA' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8 },
-  title: { fontSize: 24, fontWeight: '800', color: '#1F2937' },
-  subtitle: { fontSize: 13, color: '#6B7280', marginTop: 2 },
-  newBtn: { backgroundColor: '#EC4899', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12 },
+  safe: { flex: 1, backgroundColor: colors.bg },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: sp.xl, paddingTop: sp.md, paddingBottom: sp.sm },
+  title: { fontSize: 26, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
+  subtitle: { fontSize: 13, color: colors.textMuted, marginTop: 3 },
+  newBtn: { backgroundColor: colors.primary, paddingHorizontal: sp.lg, paddingVertical: 10, borderRadius: radius.md, ...shadow.pink },
   newBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
-  list: { paddingHorizontal: 16, paddingBottom: 20 },
+  list: { paddingHorizontal: sp.lg, paddingBottom: sp.xl },
 
   // PostCard
-  card: { backgroundColor: '#FFF', borderRadius: 16, borderWidth: 1, borderColor: '#F3F4F6', marginBottom: 14, overflow: 'hidden' },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, gap: 10 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.xl, marginBottom: sp.lg, overflow: 'hidden', ...shadow.md },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: sp.lg, paddingVertical: 14, gap: sp.md },
   flex: { flex: 1 },
-  authorName: { fontSize: 14, fontWeight: '700', color: '#1F2937' },
-  location: { fontSize: 11, color: '#9CA3AF', marginTop: 1 },
-  time: { fontSize: 11, color: '#9CA3AF' },
-  menuBtn: { paddingHorizontal: 6, paddingVertical: 4 },
-  menuDots: { fontSize: 20, color: '#9CA3AF', fontWeight: '700' },
+  authorName: { fontSize: 14, fontWeight: '700', color: colors.text },
+  location: { fontSize: 11, color: colors.textMuted, marginTop: 1 },
+  time: { fontSize: 11, color: colors.textMuted },
+  menuBtn: { paddingHorizontal: sp.sm, paddingVertical: sp.xs },
+  menuDots: { fontSize: 20, color: colors.textMuted, fontWeight: '700' },
 
   // Media
-  mediaImage: { width: SCREEN_WIDTH - 32, height: SCREEN_WIDTH - 32, backgroundColor: '#F3F4F6' },
-  mediaBadge: { position: 'absolute', top: 10, right: 10, backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
+  mediaImage: { width: SCREEN_WIDTH - 32, height: SCREEN_WIDTH - 32, backgroundColor: colors.border },
+  mediaBadge: { position: 'absolute', top: 12, right: 12, backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full },
   mediaBadgeText: { color: '#FFF', fontSize: 11, fontWeight: '600' },
-  mediaFallback: { height: 200, backgroundColor: '#FDF2F8', justifyContent: 'center', alignItems: 'center' },
+  mediaFallback: { height: 200, backgroundColor: colors.primaryBg, justifyContent: 'center', alignItems: 'center' },
 
   // Actions
-  actions: { flexDirection: 'row', paddingHorizontal: 14, paddingVertical: 10, gap: 16 },
-  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  actionCount: { fontSize: 14, color: '#6B7280', fontWeight: '500' },
+  actions: { flexDirection: 'row', paddingHorizontal: sp.lg, paddingVertical: sp.md, gap: sp.xl },
+  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  actionCount: { fontSize: 14, color: colors.textSecondary, fontWeight: '500' },
 
   // Caption
-  caption: { paddingHorizontal: 14, paddingBottom: 10 },
-  captionText: { fontSize: 14, color: '#374151', lineHeight: 20 },
-  bold: { fontWeight: '700' },
+  caption: { paddingHorizontal: sp.lg, paddingBottom: sp.md },
+  captionText: { fontSize: 14, color: colors.textSecondary, lineHeight: 21 },
+  bold: { fontWeight: '700', color: colors.text },
 
   // Tags
-  tags: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 14, paddingBottom: 12, gap: 6 },
-  tag: { fontSize: 12, color: '#EC4899', fontWeight: '500', backgroundColor: '#FCE7F3', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: sp.lg, paddingBottom: 14, gap: sp.sm },
+  tag: { fontSize: 12, color: colors.primary, fontWeight: '600', backgroundColor: colors.primaryLight, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full },
 
   // Menu Modal
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  menuSheet: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 34, paddingTop: 8 },
-  menuItem: { paddingVertical: 16, alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
-  menuItemText: { fontSize: 16, fontWeight: '600', color: '#374151' },
-  menuItemTextDanger: { fontSize: 16, fontWeight: '600', color: '#EF4444' },
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
+  menuSheet: { backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingBottom: 40, paddingTop: sp.sm },
+  menuItem: { paddingVertical: 18, alignItems: 'center', marginHorizontal: sp.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
+  menuItemText: { fontSize: 16, fontWeight: '600', color: colors.textSecondary },
+  menuItemTextDanger: { fontSize: 16, fontWeight: '700', color: colors.danger },
 });

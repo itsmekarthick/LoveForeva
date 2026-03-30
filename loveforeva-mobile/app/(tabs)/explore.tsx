@@ -1,6 +1,6 @@
 import React from 'react';
 import { useEffect } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
+import { View, Text, Image, FlatList, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../src/redux/store';
@@ -33,9 +33,13 @@ export default function ExploreScreen() {
         contentContainerStyle={s.list}
         renderItem={({ item }) => (
           <TouchableOpacity style={s.gridItem} onPress={() => router.push(`/post/${item.id}`)}>
-            <View style={s.gridImage}>
-              <Text style={{ fontSize: 32 }}>🖼️</Text>
-            </View>
+            {item.media?.[0]?.url ? (
+              <Image source={{ uri: item.media[0].thumbnail_url || item.media[0].url }} style={s.gridImage} resizeMode="cover" />
+            ) : (
+              <View style={[s.gridImage, s.gridPlaceholder]}>
+                <Text style={{ fontSize: 28 }}>📝</Text>
+              </View>
+            )}
             <View style={s.gridInfo}>
               <Text style={s.gridAuthor} numberOfLines={1}>{item.author.first_name}</Text>
               <Text style={s.gridLikes}>❤️ {item.likes_count}</Text>
@@ -56,7 +60,8 @@ const s = StyleSheet.create({
   list: { paddingHorizontal: 12, paddingBottom: 20 },
   row: { gap: 8, marginBottom: 8 },
   gridItem: { flex: 1, backgroundColor: '#FFF', borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: '#F3F4F6' },
-  gridImage: { height: 140, backgroundColor: '#F9FAFB', justifyContent: 'center', alignItems: 'center' },
+  gridImage: { height: 140, backgroundColor: '#F3F4F6' },
+  gridPlaceholder: { justifyContent: 'center', alignItems: 'center' },
   gridInfo: { flexDirection: 'row', justifyContent: 'space-between', padding: 8 },
   gridAuthor: { fontSize: 12, fontWeight: '600', color: '#374151', flex: 1 },
   gridLikes: { fontSize: 11, color: '#EC4899' },

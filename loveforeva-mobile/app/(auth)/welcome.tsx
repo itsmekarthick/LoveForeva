@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
+import { colors, shadow, radius, sp } from '../../src/theme';
 
 export default function WelcomeScreen() {
   const router = useRouter();
@@ -8,19 +9,30 @@ export default function WelcomeScreen() {
   return (
     <View style={s.container}>
       <View style={s.top}>
-        <Text style={s.emoji}>💕</Text>
+        <View style={s.logoBg}><Text style={s.logoEmoji}>💕</Text></View>
         <Text style={s.title}>LoveForeva</Text>
         <Text style={s.subtitle}>Plan, share, and celebrate{'\n'}life's best moments together</Text>
+
+        <View style={s.features}>
+          {[
+            { icon: '📸', text: 'Shared memories' },
+            { icon: '🗺️', text: 'AI trip planner' },
+            { icon: '💰', text: 'Split expenses' },
+          ].map((f, i) => (
+            <View key={i} style={s.featureChip}>
+              <Text style={s.featureIcon}>{f.icon}</Text>
+              <Text style={s.featureText}>{f.text}</Text>
+            </View>
+          ))}
+        </View>
       </View>
 
       <View style={s.bottom}>
-        <TouchableOpacity style={s.primaryBtn} onPress={() => router.push('/(auth)/signup')}>
-          <View style={s.gradient}>
-            <Text style={s.primaryText}>Get Started</Text>
-          </View>
+        <TouchableOpacity style={s.primaryBtn} onPress={() => router.push('/(auth)/signup')} activeOpacity={0.85}>
+          <Text style={s.primaryText}>Get Started</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={s.secondaryBtn} onPress={() => router.push('/(auth)/login')}>
+        <TouchableOpacity style={s.secondaryBtn} onPress={() => router.push('/(auth)/login')} activeOpacity={0.7}>
           <Text style={s.secondaryText}>I already have an account</Text>
         </TouchableOpacity>
       </View>
@@ -29,15 +41,19 @@ export default function WelcomeScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFF5F7', justifyContent: 'space-between', paddingHorizontal: 32, paddingTop: 120, paddingBottom: 60 },
+  container: { flex: 1, backgroundColor: '#FFFBFC', justifyContent: 'space-between', paddingHorizontal: sp.xxl, paddingTop: 100, paddingBottom: 50 },
   top: { alignItems: 'center' },
-  emoji: { fontSize: 72, marginBottom: 16 },
-  title: { fontSize: 36, fontWeight: '800', color: '#1F2937' },
-  subtitle: { fontSize: 16, color: '#6B7280', textAlign: 'center', marginTop: 12, lineHeight: 24 },
-  bottom: { gap: 12 },
-  primaryBtn: { borderRadius: 16, overflow: 'hidden' },
-  gradient: { paddingVertical: 16, alignItems: 'center', borderRadius: 16, backgroundColor: '#EC4899' },
-  primaryText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
-  secondaryBtn: { paddingVertical: 16, alignItems: 'center', borderRadius: 16, borderWidth: 2, borderColor: '#F9A8D4' },
-  secondaryText: { color: '#EC4899', fontSize: 16, fontWeight: '600' },
+  logoBg: { width: 90, height: 90, borderRadius: 28, backgroundColor: colors.primaryLight, justifyContent: 'center', alignItems: 'center', marginBottom: sp.xl, ...shadow.pink },
+  logoEmoji: { fontSize: 44 },
+  title: { fontSize: 34, fontWeight: '800', color: colors.text, letterSpacing: -1 },
+  subtitle: { fontSize: 16, color: colors.textSecondary, textAlign: 'center', marginTop: sp.md, lineHeight: 24 },
+  features: { flexDirection: 'row', gap: sp.sm, marginTop: sp.xxl },
+  featureChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.full, ...shadow.sm },
+  featureIcon: { fontSize: 16 },
+  featureText: { fontSize: 12, fontWeight: '600', color: colors.textSecondary },
+  bottom: { gap: 14 },
+  primaryBtn: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 17, alignItems: 'center', ...shadow.pink },
+  primaryText: { color: '#FFF', fontSize: 17, fontWeight: '700' },
+  secondaryBtn: { paddingVertical: 17, alignItems: 'center', borderRadius: radius.md, backgroundColor: colors.primaryLight },
+  secondaryText: { color: colors.primary, fontSize: 16, fontWeight: '600' },
 });
