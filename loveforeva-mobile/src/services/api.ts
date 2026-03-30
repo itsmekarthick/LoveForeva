@@ -133,3 +133,29 @@ class ApiClient {
 }
 
 export const apiClient = new ApiClient();
+
+// Axios instances for Redux slices (matching web frontend pattern)
+const createAxiosInstance = (baseURL: string) => {
+  const instance = axios.create({ baseURL, timeout: 30000, headers: { 'Content-Type': 'application/json' } });
+  instance.interceptors.request.use(async (config) => {
+    const token = await AsyncStorage.getItem('accessToken');
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+    return config;
+  });
+  instance.interceptors.response.use(
+    (r) => r,
+    async (error: AxiosError) => {
+      if (error.response?.status === 401) {
+        const url = (error.config as any)?.url || '';
+        if (!url.includes('/auth/')) {
+          await AsyncStorage.removeItem('accessToken');
+        }
+      }
+      return Promise.reject(error);
+    }
+  );
+  return instance;
+};
+
+export const api = createAxiosInstance(API_BASE_URL);
+export const apiv2 = createAxiosInstance(API_BASE_URL.replace('/v1', '/v2'));

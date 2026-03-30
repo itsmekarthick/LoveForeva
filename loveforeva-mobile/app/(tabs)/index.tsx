@@ -1,98 +1,137 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React from 'react';
+import { useEffect, useCallback } from 'react';
+import { View, Text, FlatList, TouchableOpacity, RefreshControl, StyleSheet, SafeAreaView } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useDispatch, useSelector } from 'react-redux';
+import type { AppDispatch, RootState } from '../../src/redux/store';
+import { fetchPublicFeed, toggleLike, clearFeed } from '../../src/redux/slices/feedSlice';
+import type { Post } from '../../src/redux/slices/feedSlice';
+import Avatar from '../../src/components/Avatar';
+import EmptyState from '../../src/components/EmptyState';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+function timeAgo(dateStr: string) {
+  const utcStr = dateStr.endsWith('Z') || dateStr.includes('+') ? dateStr : dateStr + 'Z';
+  const diff = Date.now() - new Date(utcStr).getTime();
+  if (diff < 60000) return 'now';
+  const m = Math.floor(diff / 60000);
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h`;
+  const d = Math.floor(h / 24);
+  return d < 30 ? `${d}d` : `${Math.floor(d / 30)}mo`;
+}
 
-export default function HomeScreen() {
+function PostCard({ post, onLike }: { post: Post; onLike: () => void }) {
+  const router = useRouter();
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={s.card}>
+      <View style={s.cardHeader}>
+        <Avatar name={post.author.first_name} url={post.author.avatar_url} size={36} />
+        <View style={s.flex}>
+          <Text style={s.authorName}>{post.author.first_name} {post.author.last_name}</Text>
+          {post.location && <Text style={s.location}>{post.location}</Text>}
+        </View>
+        <Text style={s.time}>{timeAgo(post.created_at)}</Text>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {post.media?.[0] && (
+        <TouchableOpacity onPress={() => router.push(`/post/${post.id}`)}>
+          <View style={s.mediaPlaceholder}>
+            <Text style={s.mediaIcon}>🖼️</Text>
+            <Text style={s.mediaText}>{post.media.length} photo{post.media.length > 1 ? 's' : ''}</Text>
+          </View>
+        </TouchableOpacity>
+      )}
+
+      <View style={s.actions}>
+        <TouchableOpacity onPress={onLike} style={s.actionBtn}>
+          <Text style={{ fontSize: 18 }}>{post.is_liked ? '❤️' : '🤍'}</Text>
+          <Text style={s.actionCount}>{post.likes_count}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push(`/post/${post.id}`)} style={s.actionBtn}>
+          <Text style={{ fontSize: 18 }}>💬</Text>
+          <Text style={s.actionCount}>{post.comments_count}</Text>
+        </TouchableOpacity>
+      </View>
+
+      {post.caption && (
+        <View style={s.caption}>
+          <Text style={s.captionText}><Text style={s.bold}>{post.author.first_name} </Text>{post.caption}</Text>
+        </View>
+      )}
+
+      {post.tags?.length > 0 && (
+        <View style={s.tags}>
+          {post.tags.map(t => <Text key={t} style={s.tag}>#{t}</Text>)}
+        </View>
+      )}
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
+export default function FeedScreen() {
+  const router = useRouter();
+  const dispatch = useDispatch<AppDispatch>();
+  const { posts, nextCursor, hasMore, loading } = useSelector((s: RootState) => s.feed);
+
+  const loadFeed = useCallback(() => {
+    dispatch(clearFeed());
+    dispatch(fetchPublicFeed(null));
+  }, [dispatch]);
+
+  useEffect(() => { loadFeed(); }, [loadFeed]);
+
+  const loadMore = () => { if (nextCursor && hasMore && !loading) dispatch(fetchPublicFeed(nextCursor)); };
+
+  return (
+    <SafeAreaView style={s.safe}>
+      <View style={s.header}>
+        <View>
+          <Text style={s.title}>Feed</Text>
+          <Text style={s.subtitle}>See what's happening</Text>
+        </View>
+        <TouchableOpacity style={s.newBtn} onPress={() => router.push('/post/create')}>
+          <Text style={s.newBtnText}>+ Post</Text>
+        </TouchableOpacity>
+      </View>
+
+      <FlatList
+        data={posts}
+        keyExtractor={p => p.id}
+        renderItem={({ item }) => <PostCard post={item} onLike={() => dispatch(toggleLike(item.id))} />}
+        contentContainerStyle={s.list}
+        refreshControl={<RefreshControl refreshing={loading && posts.length === 0} onRefresh={loadFeed} tintColor="#EC4899" />}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+        ListEmptyComponent={!loading ? <EmptyState icon="📷" title="No posts yet" subtitle="Be the first to share something!" /> : null}
+      />
+    </SafeAreaView>
+  );
+}
+
+const s = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: '#FAFAFA' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8 },
+  title: { fontSize: 24, fontWeight: '800', color: '#1F2937' },
+  subtitle: { fontSize: 13, color: '#6B7280', marginTop: 2 },
+  newBtn: { backgroundColor: '#EC4899', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12 },
+  newBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
+  list: { paddingHorizontal: 16, paddingBottom: 20 },
+  card: { backgroundColor: '#FFF', borderRadius: 16, borderWidth: 1, borderColor: '#F3F4F6', marginBottom: 12, overflow: 'hidden' },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 10 },
+  flex: { flex: 1 },
+  authorName: { fontSize: 14, fontWeight: '600', color: '#1F2937' },
+  location: { fontSize: 11, color: '#9CA3AF' },
+  time: { fontSize: 11, color: '#9CA3AF' },
+  mediaPlaceholder: { height: 200, backgroundColor: '#F9FAFB', justifyContent: 'center', alignItems: 'center' },
+  mediaIcon: { fontSize: 40 },
+  mediaText: { fontSize: 12, color: '#9CA3AF', marginTop: 4 },
+  actions: { flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 8, gap: 16 },
+  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  actionCount: { fontSize: 13, color: '#6B7280' },
+  caption: { paddingHorizontal: 12, paddingBottom: 10 },
+  captionText: { fontSize: 14, color: '#374151', lineHeight: 20 },
+  bold: { fontWeight: '700' },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12, paddingBottom: 10, gap: 6 },
+  tag: { fontSize: 12, color: '#EC4899', fontWeight: '500', backgroundColor: '#FCE7F3', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 },
 });
