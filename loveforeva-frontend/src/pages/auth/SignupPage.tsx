@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import type { AppDispatch, RootState } from '../../redux/store';
 import { signUp } from '../../redux/slices/authSlice';
-import { setUser } from '../../redux/slices/userSlice';
 import Input from '../../components/Input';
 
 const SignupPage: React.FC = () => {
@@ -35,14 +34,14 @@ const SignupPage: React.FC = () => {
       return;
     }
     try {
-      const result = await dispatch(signUp({
+      await dispatch(signUp({
         email,
         password,
+        password_confirm: confirmPassword,
         first_name: firstName,
         last_name: lastName,
-      } as any)).unwrap();
-      dispatch(setUser(result.user));
-      navigate('/dashboard');
+      })).unwrap();
+      navigate('/');
     } catch (err) {
       console.error('Signup failed:', err);
     }

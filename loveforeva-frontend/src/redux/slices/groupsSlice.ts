@@ -110,9 +110,12 @@ export const fetchMembers = createAsyncThunk('groups/fetchMembers', async (group
 
 export const inviteMember = createAsyncThunk(
   'groups/inviteMember',
-  async ({ groupId, email }: { groupId: string; email: string }, { rejectWithValue }) => {
+  async ({ groupId, email, userId }: { groupId: string; email?: string; userId?: string }, { rejectWithValue }) => {
     try {
-      const response = await apiv2.post(`/groups/${groupId}/members`, { email });
+      const payload: Record<string, string> = {};
+      if (email) payload.email = email;
+      if (userId) payload.user_id = userId;
+      const response = await apiv2.post(`/groups/${groupId}/members`, payload);
       return response.data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.detail || 'Failed to invite member');

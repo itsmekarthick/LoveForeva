@@ -16,6 +16,23 @@ const initialState: AuthState = {
   error: null,
 };
 
+function extractError(error: any, fallback: string): string {
+  const detail = error.response?.data?.detail;
+  if (!detail) return fallback;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    return detail.map((d: any) => {
+      const field = d.loc?.[d.loc.length - 1] || '';
+      const label = field
+        ? field.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())
+        : '';
+      const msg = (d.msg || d.message || '').replace(/^String /i, '').replace(/^Value /i, '');
+      return label ? `${label} ${msg}` : msg;
+    }).join('. ');
+  }
+  return fallback;
+}
+
 export const signIn = createAsyncThunk(
   'auth/signIn',
   async (credentials: { email: string; password: string }, { dispatch, rejectWithValue }) => {
@@ -24,7 +41,7 @@ export const signIn = createAsyncThunk(
       if (response.data.user) dispatch(setUser(response.data.user));
       return { token: response.data.access_token };
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.detail || 'Login failed');
+      return rejectWithValue(extractError(error, 'Login failed'));
     }
   }
 );
@@ -40,7 +57,7 @@ export const signUp = createAsyncThunk(
       if (response.data.user) dispatch(setUser(response.data.user));
       return { token: response.data.access_token };
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.detail || 'Signup failed');
+      return rejectWithValue(extractError(error, 'Signup failed'));
     }
   }
 );

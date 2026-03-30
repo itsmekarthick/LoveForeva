@@ -17,6 +17,7 @@ import PostDetailPage from './pages/PostDetailPage';
 // Personal feature pages
 import GiftsPage from './pages/GiftsPage';
 import TimelinePage from './pages/TimelinePage';
+import FriendsPage from './pages/FriendsPage';
 import ItineraryPlannerPage from './pages/groups/ItineraryPlannerPage';
 import GroupGalleryPage from './pages/groups/GroupGalleryPage';
 
@@ -70,6 +71,7 @@ function App() {
               <Route path="/gallery" element={<GroupGalleryPage personalMode />} />
               <Route path="/gifts" element={<GiftsPage />} />
               <Route path="/timeline" element={<TimelinePage />} />
+              <Route path="/friends" element={<FriendsPage />} />
 
               {/* Groups */}
               <Route path="/groups" element={<GroupsListPage />} />

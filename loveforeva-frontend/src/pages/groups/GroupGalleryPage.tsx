@@ -74,14 +74,18 @@ const GroupGalleryPage: React.FC<GroupGalleryPageProps> = ({ personalMode = fals
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">
-          {isPersonal ? 'My Gallery' : currentGroup?.name ? `${currentGroup.name} - Gallery` : 'Gallery'}
-        </h1>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-pink-50/30 to-gray-50">
+    <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-2xl font-extrabold text-gray-900">
+            {isPersonal ? 'My Gallery' : currentGroup?.name ? `${currentGroup.name} - Gallery` : 'Gallery'}
+          </h1>
+          <p className="text-sm text-gray-500 mt-0.5">Organize your photos in albums</p>
+        </div>
         <button
           onClick={() => setShowCreateAlbum(true)}
-          className="px-4 py-2 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-sm font-semibold rounded-lg"
+          className="px-5 py-2.5 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:shadow-pink-200 transition-all duration-300"
         >
           + New Album
         </button>
@@ -169,6 +173,7 @@ const GroupGalleryPage: React.FC<GroupGalleryPageProps> = ({ personalMode = fals
           </div>
         )
       )}
+    </div>
     </div>
   );
 };

@@ -19,13 +19,17 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Handle 401 - clear token and redirect to login
+// Handle 401 - clear token and redirect to login (skip for auth endpoints)
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('accessToken');
-      window.location.href = '/login';
+      const url = error.config?.url || '';
+      const isAuthEndpoint = url.includes('/auth/');
+      if (!isAuthEndpoint) {
+        localStorage.removeItem('accessToken');
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }

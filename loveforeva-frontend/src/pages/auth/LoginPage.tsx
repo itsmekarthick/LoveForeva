@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import type { AppDispatch, RootState } from '../../redux/store';
 import { signIn } from '../../redux/slices/authSlice';
-import { setUser } from '../../redux/slices/userSlice';
 import Input from '../../components/Input';
 
 const LoginPage: React.FC = () => {
@@ -17,9 +16,8 @@ const LoginPage: React.FC = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const result = await dispatch(signIn({ email, password })).unwrap();
-      dispatch(setUser(result.user));
-      navigate('/dashboard');
+      await dispatch(signIn({ email, password })).unwrap();
+      navigate('/');
     } catch (err) {
       console.error('Login failed:', err);
     }

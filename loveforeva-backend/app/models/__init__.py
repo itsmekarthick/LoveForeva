@@ -10,3 +10,4 @@ from app.models.group import Group, GroupMember
 from app.models.itinerary import Itinerary, ItineraryDay, ItineraryActivity, ItineraryExecution
 from app.models.post import Post, PostLike, PostComment
 from app.models.album import GroupAlbum, AlbumPhoto
+from app.models.friendship import Friendship

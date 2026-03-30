@@ -35,6 +35,7 @@ const Sidebar: React.FC = () => {
     { path: '/gifts', label: 'Gifts', icon: '🎁' },
     { path: '/timeline', label: 'Timeline', icon: '📸' },
     { path: '/groups', label: 'Groups', icon: '👥' },
+    { path: '/friends', label: 'Friends', icon: '👫' },
     { path: '/profile', label: 'Profile', icon: '👤' },
   ];
 

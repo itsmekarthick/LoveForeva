@@ -94,7 +94,7 @@ const ItineraryPlannerPage: React.FC<ItineraryPlannerPageProps> = ({ personalMod
   // Viewing a specific itinerary
   if (selectedId && currentItinerary) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-6">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-pink-50/30 to-gray-50"><div className="max-w-3xl mx-auto px-4 py-8">
         <button onClick={() => { setSelectedId(null); dispatch(clearCurrentItinerary()); }} className="text-sm text-pink-500 mb-4 hover:underline">
           ← Back to itineraries
         </button>
@@ -158,15 +158,19 @@ const ItineraryPlannerPage: React.FC<ItineraryPlannerPageProps> = ({ personalMod
             <p className="text-sm text-purple-600">{currentItinerary.tips}</p>
           </div>
         )}
-      </div>
+      </div></div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">
-        {isPersonal ? 'My Itinerary Planner' : currentGroup?.name ? `${currentGroup.name} - Itinerary Planner` : 'Itinerary Planner'}
-      </h1>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-pink-50/30 to-gray-50">
+    <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="mb-8">
+        <h1 className="text-2xl font-extrabold text-gray-900">
+          {isPersonal ? 'My Itinerary Planner' : currentGroup?.name ? `${currentGroup.name} - Itinerary Planner` : 'Itinerary Planner'}
+        </h1>
+        <p className="text-sm text-gray-500 mt-0.5">Plan your perfect day or trip with AI</p>
+      </div>
 
       {/* AI Generator */}
       <Card variant="elevated" className="mb-6">
@@ -242,6 +246,7 @@ const ItineraryPlannerPage: React.FC<ItineraryPlannerPageProps> = ({ personalMod
           ))}
         </div>
       )}
+    </div>
     </div>
   );
 };

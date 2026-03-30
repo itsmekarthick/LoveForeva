@@ -32,10 +32,10 @@ const PostCard: React.FC<PostCardProps> = ({ post, currentUserId, onLike, onDele
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden">
       {/* Header */}
-      <div className="flex items-center gap-3 p-3">
-        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-pink-300 to-purple-400 flex items-center justify-center text-white text-sm font-bold overflow-hidden">
+      <div className="flex items-center gap-3 p-4">
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-300 to-purple-400 flex items-center justify-center text-white text-sm font-bold overflow-hidden flex-shrink-0">
           {post.author.avatar_url ? (
             <img src={getImageUrl(post.author.avatar_url)} alt="" className="w-full h-full object-cover" />
           ) : (
@@ -61,7 +61,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, currentUserId, onLike, onDele
                 </svg>
               </button>
               {showMenu && (
-                <div className="absolute right-0 top-8 bg-white border border-gray-200 rounded-lg shadow-lg z-10 py-1 min-w-[120px]">
+                <div className="absolute right-0 top-8 bg-white border border-gray-100 rounded-xl shadow-xl z-10 py-1.5 min-w-[130px]">
                   <button
                     onClick={() => {
                       if (window.confirm('Delete this post?')) {
@@ -107,7 +107,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, currentUserId, onLike, onDele
       )}
 
       {/* Actions */}
-      <div className="px-3 py-2 flex items-center gap-4">
+      <div className="px-4 py-2.5 flex items-center gap-4">
         <LikeButton
           liked={post.is_liked || false}
           count={post.likes_count}
@@ -121,8 +121,8 @@ const PostCard: React.FC<PostCardProps> = ({ post, currentUserId, onLike, onDele
 
       {/* Caption */}
       {post.caption && (
-        <div className="px-3 pb-3">
-          <p className="text-sm text-gray-800">
+        <div className="px-4 pb-3">
+          <p className="text-sm text-gray-800 leading-relaxed">
             <span className="font-semibold mr-1">{post.author.first_name}</span>
             {post.caption}
           </p>
@@ -131,9 +131,9 @@ const PostCard: React.FC<PostCardProps> = ({ post, currentUserId, onLike, onDele
 
       {/* Tags */}
       {post.tags && post.tags.length > 0 && (
-        <div className="px-3 pb-3 flex flex-wrap gap-1">
+        <div className="px-4 pb-3 flex flex-wrap gap-1.5">
           {post.tags.map((tag) => (
-            <span key={tag} className="text-xs text-pink-500 font-medium">#{tag}</span>
+            <span key={tag} className="text-xs text-pink-500 font-medium bg-pink-50 px-2 py-0.5 rounded-full">#{tag}</span>
           ))}
         </div>
       )}
