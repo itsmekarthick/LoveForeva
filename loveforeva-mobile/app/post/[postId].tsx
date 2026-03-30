@@ -1,6 +1,6 @@
 import React from 'react';
 import { useEffect, useState } from 'react';
-import { View, Text, TextInput, FlatList, TouchableOpacity, StyleSheet, SafeAreaView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TextInput, FlatList, TouchableOpacity, Image, StyleSheet, SafeAreaView, KeyboardAvoidingView, Platform, Dimensions, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../src/redux/store';
@@ -39,7 +39,11 @@ export default function PostDetailScreen() {
   };
 
   const handleDelete = () => {
-    if (postId) { dispatch(deletePost(postId)); router.back(); }
+    if (!postId) return;
+    Alert.alert('Delete Post', 'Are you sure?', [
+      { text: 'Cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => { dispatch(deletePost(postId)); router.back(); } },
+    ]);
   };
 
   if (!currentPost) return <LoadingScreen />;
@@ -68,6 +72,14 @@ export default function PostDetailScreen() {
                 </View>
                 <Text style={s.time}>{timeAgo(currentPost.created_at)}</Text>
               </View>
+
+              {currentPost.media?.length > 0 && (
+                <View style={{ marginBottom: 12 }}>
+                  {currentPost.media.map((m, i) => (
+                    <Image key={i} source={{ uri: m.url }} style={{ width: Dimensions.get('window').width - 32, height: Dimensions.get('window').width - 32, borderRadius: 12, backgroundColor: '#F3F4F6' }} resizeMode="cover" />
+                  ))}
+                </View>
+              )}
 
               {currentPost.caption && <Text style={s.caption}>{currentPost.caption}</Text>}
 
